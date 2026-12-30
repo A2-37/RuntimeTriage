@@ -69,6 +69,22 @@ jobs:
         working-directory: dist
         run: sha256sum -c SHA256SUMS
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        id: attest
         with:
           subject-path: 'dist/*'
           create-storage-record: false
+      - name: Verify all eight subjects against this workflow and commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          files=(dist/*)
+          test "${#files[@]}" -eq 8
+          for file in "${files[@]}"; do
+            gh attestation verify "$file" --bundle "$BUNDLE" \
+              --repo "$GITHUB_REPOSITORY" --deny-self-hosted-runners \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA"
+          done

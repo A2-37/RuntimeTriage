@@ -1,6 +1,16 @@
 # RuntimeTriage 0.1.0-beta.1 implementation and verification report
 
-**Status** — RuntimeTriage v0.1.0-beta.1, 2026-12-30 UTC. The proposed [GitHub path](NAMING.md) is configured locally. No repository creation, push, hosted workflow, tag, attestation or public release has occurred.
+## Native GitHub Actions checks
+
+[Run 52673658779](https://github.com/CristianFPS101/RuntimeTriage/actions/runs/52673658779) passed on [commit f8625d2](https://github.com/CristianFPS101/RuntimeTriage/commit/f8625d21bb0307c86f47e81f276e9e5a4a1f5c74). Each job checked its host and target, formatting, vet, uncached tests and race tests. Each built its own executable and ran the version command, JS003 explanation and deliberate conflict scan.
+
+| Native host | Source verification | Other architecture |
+| --- | --- | --- |
+| Windows AMD64 | [Passed](https://github.com/CristianFPS101/RuntimeTriage/actions/runs/52673658779/job/163010664818) | Windows ARM64 cross-compiled |
+| Linux AMD64 | [Passed](https://github.com/CristianFPS101/RuntimeTriage/actions/runs/52673658779/job/163010664465) | Linux ARM64 cross-compiled |
+| macOS ARM64 | [Passed](https://github.com/CristianFPS101/RuntimeTriage/actions/runs/52673658779/job/163010664798) | macOS AMD64 cross-compiled |
+
+The [release workflow](https://github.com/CristianFPS101/RuntimeTriage/actions/workflows/release.yml) repeats those checks at the selected revision. It builds the downloadable binaries separately on Linux. The local observations below describe the original Windows verification run. The published manifest and GitHub attestations identify the release artifacts.
 
 ## Independent audit
 
@@ -47,9 +57,9 @@ Go 1.27.5 ran from a checksum-verified portable archive. The race build used GCC
 | `go build ./cmd/runtimetriage` | Passed |
 | `go test -count=1 -json -coverprofile=final.cover ./...` | 205 passing tests and subtests, two skips, no failures |
 | `go test -c` for Linux AMD64, macOS ARM64 and Windows ARM64 | Ten test executables per target compiled. No non-host suite was executed |
-| GitHub configuration | actionlint 1.7.12 accepted both updated workflows. All five external actions are pinned to full commit IDs verified against upstream refs. Hosted jobs, attestation and form rendering remain untested |
+| GitHub configuration | actionlint 1.7.12 accepted both updated workflows. All five external actions are pinned to full commit IDs verified against upstream refs. See native results above. Issue form rendering was outside the CLI test suite |
 
-TestDiscoverSymlinks and TestBrokenLink skipped because this Windows account could not create ordinary symbolic links. TestDiscoverWindowsJunction passed, including a junction to a directory outside the checkout. The ordinary symlink cases remain for hosted CI. Terminal ANSI generation and redirected output were tested. Interactive Windows console colors were not manually verified.
+TestDiscoverSymlinks and TestBrokenLink skipped because this Windows account could not create ordinary symbolic links. TestDiscoverWindowsJunction passed, including a junction to a directory outside the checkout. A passing hosted job does not establish that every platform-specific test ran. Terminal ANSI generation and redirected output were tested. Interactive Windows console colors were not manually verified.
 
 ## Statement coverage
 
@@ -91,6 +101,6 @@ Run `go run ./tools/release -verify` from the matching repository root. The loca
 | runtimetriage_0.1.0-beta.1_darwin_amd64 | 5,214,368 | Cross-compiled only |
 | runtimetriage_0.1.0-beta.1_darwin_arm64 | 4,937,586 | Cross-compiled only |
 
-## Remaining steps
+## Verify a particular build
 
-Complete the [launch checklist](LAUNCH.md) after explicit authorization. Hosted platform results and vulnerability reporting can only be verified after the repository exists.
+Use the [download checks](RELEASE.md#verify-a-download) to match the artifact to its tag and workflow. A matching digest alone cannot establish who built it. The source inventory covers Go build inputs. The attestation binds the full revision, including workflow and documentation changes.

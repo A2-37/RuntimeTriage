@@ -22,5 +22,6 @@ Publishing, signing and package registry registration remain outside this local 
 - [x] Verify workflows locally, check build provenance, compare two release builds and review source-control exclusions.
 - [x] Classify the 68 baseline CI unknowns, test improvements and record the remaining limits.
 - [x] Draft the launch announcement, product demo and 20 independent contribution issues.
-- [ ] Verify hosted CI and reporting controls after public repository creation is approved.
-- [ ] Obtain publication approval. No remote operation is part of local preparation.
+- [x] Verify [native source checks on three hosts](VERIFICATION.md) and the public repository.
+- [x] Review all 20 proposed contributions and [shortlist six](ISSUES.md#first-contributions).
+- [ ] Check the selected release revision, attestations and public downloads using the [launch checklist](LAUNCH.md).

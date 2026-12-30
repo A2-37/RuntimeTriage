@@ -1,10 +1,11 @@
 # Roadmap
 
-## Before the public beta
+## Beta maintenance
 
-- Confirm the reserved publication details against the [launch checklist](docs/LAUNCH.md) and [naming review](docs/NAMING.md).
-- Verify native platform jobs, release artifacts, and installation instructions. [Release procedure](docs/RELEASE.md)
-- Confirm maintainership, enable private vulnerability reporting, and verify the release provenance and checksums.
+- Verify [release artifacts and installation](docs/RELEASE.md) against the exact revision for each beta.
+- Expand native coverage to Windows ARM64, Linux ARM64 and macOS AMD64.
+- Confirm private vulnerability reporting before directing security submissions there.
+- Start with [six focused first contributions](docs/ISSUES.md#first-contributions).
 
 ## Contribution backlog
 

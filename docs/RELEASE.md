@@ -39,12 +39,28 @@ The release workflow runs on manual dispatch. It builds twice, compares manifest
 
 Default dispatch has read-only repository access. A separate job can request a public build attestation only on the default branch of a public repository when the maintainer explicitly enables `attest`. That job downloads and rechecks the artifact. It has restricted OIDC and attestation write permissions and runs no checkout or repository scripts. Storage records are disabled. Review the implications of sending public attestations before authorizing this step. This workflow does not publish a GitHub Release or registry package.
 
-After an authorized hosted run, verify each artifact with `gh attestation verify PATH_TO_BINARY --repo OWNER/REPO` using the actual owner and name. No hosted attestations have been generated for this local candidate. See [GitHub's attestation guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) and [actions/attest](https://github.com/actions/attest).
+## Verify a download
+
+Use a current GitHub CLI with attestation verification support and a signed-in GitHub session. In a separate trusted checkout, resolve the release tag to its full commit. Set `file` to the exact filename you downloaded. The example uses Linux AMD64.
+
+```sh
+repo=CristianFPS101/RuntimeTriage
+file=runtimetriage_0.1.0-beta.1_linux_amd64
+commit=$(git rev-parse 'v0.1.0-beta.1^{commit}') || exit 1
+awk -v file="$file" '$2 == file {print}' SHA256SUMS | sha256sum -c - || exit 1
+gh attestation verify "$file" --repo "$repo" --deny-self-hosted-runners \
+  --signer-workflow "$repo/.github/workflows/release.yml" \
+  --source-ref refs/heads/main --source-digest "$commit"
+```
+
+On macOS use `shasum -a 256 -c -` in the same pipeline. On Windows, run `Get-FileHash .\runtimetriage_0.1.0-beta.1_windows_amd64.exe -Algorithm SHA256` and compare the entire hash with the matching filename in `SHA256SUMS`. Run the same GitHub CLI verification using the chosen file and full commit ID. Stop on any mismatch or failed verification.
+
+The signed workflow checks all eight files, including `SHA256SUMS` and `PROVENANCE.json`, against its signing bundle, workflow, branch and source commit. To check a full download independently, repeat the GitHub CLI command for each file. In a checkout at the release tag, run `go run ./tools/release -verify -out DIR` on a directory containing exactly the eight files. See [GitHub's attestation guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) and the [verification flags](https://cli.github.com/manual/gh_attestation_verify).
 
 ## Before publishing
 
-- Confirm the [RuntimeTriage name and repository path](NAMING.md) remain available. Follow the [launch checklist](LAUNCH.md).
-- Run CI on the intended source revision. Verify Windows, Linux and macOS test jobs.
-- On each available target, run the release binary's `version` command and scan an example. Record target architecture and results. Format and checksum checks confirm artifacts are intact and correctly labeled. Native smoke tests check runtime behavior.
-- Confirm release notes, license ownership, vulnerability reporting instructions and README links.
-- Verify the generated checksums and obtain explicit approval to push the repository or publish artifacts.
+- Confirm the target is [CristianFPS101/RuntimeTriage](https://github.com/CristianFPS101/RuntimeTriage) and review the [launch checklist](LAUNCH.md).
+- Require all native tests, both builds and every attestation verification to pass for the same commit.
+- Verify the downloaded files independently. Record which exact binaries ran on real hosts.
+- Review release notes, license, checksums and installation instructions before tagging.
+- Publish only the approved prerelease, then test the public downloads.

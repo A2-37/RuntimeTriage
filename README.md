@@ -1,30 +1,12 @@
 # RuntimeTriage
 
-RuntimeTriage 0.1.0-beta.1 is a read-only Go CLI for Python, JavaScript and TypeScript projects. It compares declared requirements with the current host, local configuration and GitHub Actions. Findings include a rule ID, source, evidence, expected condition and suggested action. A scan needs no account, network service or installed language package.
+**Find out why a project works locally and fails in CI.** RuntimeTriage compares Python and Node.js requirements with installed tools, local version pins, package managers, environment declarations and GitHub Actions. Each finding points to the files and evidence behind it.
 
-**Beta.** The Windows AMD64 binary has run locally. Builds for the other five targets have passed format and checksum verification. See the [platform evidence](docs/VERIFICATION.md) before choosing a binary.
+The CLI runs locally, reads configuration and never runs repository scripts. It needs no account or network service. If the evidence is incomplete, the report says `UNKNOWN`.
 
-[30-second demo](docs/DEMO.md) · [Release notes](docs/RELEASE_NOTES.md) · [24 public configuration samples](docs/VALIDATION.md) · [CI findings](docs/CI_AUDIT.md)
+## One failing CI job
 
-## Try it
-
-From a checkout of `github.com/CristianFPS101/RuntimeTriage`, use Go 1.25 or later. The [release build](docs/RELEASE.md) uses Go 1.27.5. There are no third-party Go modules.
-
-```sh
-go build ./cmd/runtimetriage
-./runtimetriage version
-./runtimetriage scan --path examples/mixed --summary
-./runtimetriage scan --path testdata/conflicts --json
-./runtimetriage explain JS003
-```
-
-In Windows PowerShell, invoke the binary as `.\runtimetriage.exe`. Use `--path` to point it at another project. For a PATH installation from source, run `go install ./cmd/runtimetriage` and make sure your Go binary directory is on PATH.
-
-The [conflict fixture](testdata/conflicts) deliberately exits 1. Its `.nvmrc` selects Node 18 and `package.json` requires Node 20 through 22. Rule JS003 reports disjoint ranges even if no Node binary is available. The [mixed example](examples/mixed) has four compatible CI legs. Its environment check expects a nonempty DEMO_ENDPOINT. Local interpreter versions and PATH still affect the report.
-
-## A real scan
-
-This excerpt comes from the packaged Windows AMD64 binary with Node 26.15.0 and a controlled PATH. Host-dependent rows are omitted.
+A project pins Node 18 in `.nvmrc`. Its `package.json` requires Node 20 through 22. The CI matrix tests 18, 20 and 22. Here are two rows from a Windows AMD64 scan of the [included fixture](testdata/conflicts).
 
 ```text
 > runtimetriage scan --path testdata/conflicts --summary --no-color
@@ -33,23 +15,38 @@ ERROR  JS003  Node.js declaration agreement  |  root / .nvmrc, package.json engi
 ERROR  CI001  CI runtime compatibility  |  workflow #1 line 12  |  node >=18.0.0 <19.0.0 compared with package.json engines.node >=20.0.0 <23.0.0
 ```
 
-Here the local pin and one CI leg select Node 18. The other two legs, 20 and 22, meet the declared range. Review the intended support policy before changing either file. Use `runtimetriage explain JS003` for the rule's evidence and limits.
+Only the Node 18 job conflicts with the declared range. Check which versions the project intends to support before editing the pin or the matrix. Run `runtimetriage explain CI001` for the comparison rules. The fixture deliberately exits 1. Other findings and totals depend on the host.
 
-## Install a local build
+[30-second demo](docs/DEMO.md) · [Release notes](docs/RELEASE_NOTES.md) · [24 public configuration samples](docs/VALIDATION.md) · [CI findings](docs/CI_AUDIT.md)
 
-From a trusted source checkout, build into a fresh directory. These commands leave PATH unchanged.
+## Quick install
 
-```powershell
-go build -trimpath -o .\dist-local\runtimetriage.exe ./cmd/runtimetriage
-.\dist-local\runtimetriage.exe scan --path .\examples\mixed --summary
-```
+Download the [v0.1.0-beta.1 prerelease](https://github.com/CristianFPS101/RuntimeTriage/releases/tag/v0.1.0-beta.1) binary for your platform and `SHA256SUMS`. [Verify the checksum and GitHub attestation](docs/RELEASE.md#verify-a-download) before running it. Rename the binary to `runtimetriage` or `runtimetriage.exe`. On Linux and macOS, run `chmod +x runtimetriage`.
+
+From the download directory, run `./runtimetriage scan --path /path/to/project --summary`. In PowerShell, use `.\runtimetriage.exe scan --path . --summary` and change `.` to the project directory.
+
+| Download platform | Native source tests and CLI smoke test | Additional cross-compiled target |
+| --- | --- | --- |
+| Windows | AMD64 | ARM64 |
+| Linux | AMD64 | ARM64 |
+| macOS (`darwin`) | ARM64 | AMD64 |
+
+[GitHub Actions run 52673658779](https://github.com/CristianFPS101/RuntimeTriage/actions/runs/52673658779) passed on those three native hosts. A separate Linux job builds all six download files. See the [verification report](docs/VERIFICATION.md) for the difference between source tests and binary checks.
+
+## Build from source
+
+Use Go 1.25 or later. There are no third-party Go modules. The [release build](docs/RELEASE.md) uses Go 1.27.5.
 
 ```sh
-go build -trimpath -o ./dist-local/runtimetriage ./cmd/runtimetriage
-./dist-local/runtimetriage scan --path ./examples/mixed --summary
+git clone --branch v0.1.0-beta.1 --depth 1 https://github.com/CristianFPS101/RuntimeTriage.git
+cd RuntimeTriage
+go build ./cmd/runtimetriage
+./runtimetriage version
+./runtimetriage scan --path testdata/conflicts --summary --no-color
+./runtimetriage explain JS003
 ```
 
-To use a release artifact, choose the OS and architecture in its filename. Verify [the checksums](docs/RELEASE.md) before running it. Linux and macOS users may need to restore the executable bit with `chmod +x`. Run the executable directly or copy it under a unique name to a directory you control.
+Use `go install ./cmd/runtimetriage` to install into your Go binary directory. Make sure that directory is on PATH. The [mixed example](examples/mixed) has four compatible CI legs. Its environment check expects a nonempty `DEMO_ENDPOINT`.
 
 ## Commands
 

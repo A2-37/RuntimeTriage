@@ -1,6 +1,6 @@
 # RuntimeTriage 0.1.0-beta.1 release notes
 
-First public beta draft. The proposed tag is `v0.1.0-beta.1`. The executable is `runtimetriage`. The Go module path is `github.com/CristianFPS101/RuntimeTriage`.
+First public beta. The release tag is `v0.1.0-beta.1`. The executable is `runtimetriage`. The Go module path is `github.com/CristianFPS101/RuntimeTriage`.
 
 ## What you can use
 
@@ -13,7 +13,7 @@ First public beta draft. The proposed tag is `v0.1.0-beta.1`. The executable is 
 
 ## Compatibility and limits
 
-The CLI supports Windows, Linux and macOS builds for AMD64 and ARM64. Only Windows AMD64 ran natively during local verification. The six binaries are unsigned. A SHA-256 manifest and a local build record accompany them. Check [verification evidence](VERIFICATION.md) and [release instructions](RELEASE.md).
+The CLI supports Windows, Linux and macOS builds for AMD64 and ARM64. Native source tests and CLI smoke checks passed on Windows AMD64, Linux AMD64 and macOS ARM64. Windows ARM64, Linux ARM64 and macOS AMD64 have cross-build verification only. The downloads include a SHA-256 manifest and build provenance. GitHub attestations cover all eight files. The executables have no platform code-signing certificate or macOS notarization. Check [verification evidence](VERIFICATION.md) and [release instructions](RELEASE.md).
 
 The public sample contained 24 projects and 121 configuration files. [Sample results](VALIDATION.md) include unresolved cases and scope limitations. The scanner intentionally avoids evaluating arbitrary YAML, wrappers, shell code or user-managed interpreter installations. It cannot infer every workflow's intended monorepo project.
 

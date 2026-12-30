@@ -2,6 +2,31 @@
 
 These drafts can be copied into individual GitHub issues. Each has a bounded change and its own checks. Follow the [contributing guide](../CONTRIBUTING.md) and use the [rule and fixture guide](ADDING_A_RULE.md) for synthetic test inputs. Combine changes only where a maintainer identifies an actual dependency. Findings, examples, and test output should use safe synthetic data.
 
+## First contributions
+
+These six drafts each have one bounded deliverable, an existing test or example to build on, and a result a reviewer can reproduce. None is posted. Use `good first issue` and `help wanted` for each, plus the label in the table.
+
+| Draft | Label | Why it helps |
+| --- | --- | --- |
+| [01 Document version alias diagnostics](#01-document-version-alias-diagnostics) | `documentation` | Compare a moving Node alias and a numeric pin in the same project. |
+| [02 Test Unicode equivalent scan roots](#02-test-unicode-equivalent-scan-roots) | `testing` | Prove equivalent Unicode folder names yield the same redacted findings. |
+| [03 Test process environment key casing](#03-test-process-environment-key-casing) | `testing` | Pin down the effect of OS-specific environment key casing. |
+| [04 Document JSON exit handling in CI](#04-document-json-exit-handling-in-ci) | `documentation` | Give CI users a working JSON example that preserves exit codes. |
+| [06 Document pip launcher evidence](#06-document-pip-launcher-evidence) | `documentation` | Explain which pip launchers can identify a Python interpreter. |
+| [07 Test common file encodings](#07-test-common-file-encodings) | `testing` | Prevent editor line endings and UTF-8 BOMs from changing project evidence. |
+
+### Label guide
+
+| Label | Apply when |
+| --- | --- |
+| `good first issue` | A newcomer can finish the task with the linked files and a focused check. |
+| `help wanted` | Maintainers welcome an independent contribution. |
+| `documentation` | The primary change is an explanation or tested example. |
+| `testing` | The primary change adds reproducible regression coverage. |
+| `enhancement` | Users gain a new capability, such as the lockfile support proposed in draft 09. |
+
+Draft 05 requires two interactive terminals. Later drafts involve broader behavior or public contract changes. Keep those separate from the six introductory tasks.
+
 ## 01 Document version alias diagnostics
 
 **Difficulty** Beginner
@@ -10,7 +35,7 @@ A supported version file can contain an alias such as `lts/*`. The scanner canno
 
 **Relevant files** [Version guide](VERSIONS.md), [runtime rules](../internal/rules/runtime.go), [engine fixtures](../internal/engine/scan_test.go).
 
-**Acceptance criteria** Run a synthetic project with `.nvmrc` set to `lts/*` and a second scan with a numeric pin. Record the `JS002` state for the alias and explain why a numeric pin can be compared when a runtime version is available. Link each result to `explain JS002`.
+**Acceptance criteria** Show the local `JS002` result with `.nvmrc` set to `lts/*` and again with a numeric pin. Hold the interpreter evidence constant. Explain why a missing or unverifiable runtime can keep either result unresolved. Link to `runtimetriage explain JS002`.
 
 ## 02 Test Unicode equivalent scan roots
 
@@ -20,7 +45,7 @@ Filesystems differ in how they store composed and decomposed Unicode names. Movi
 
 **Relevant files** [Engine scope tests](../internal/engine/scope_test.go), [report tests](../internal/report/report_test.go).
 
-**Acceptance criteria** Create equivalent projects under separate temporary parents with composed and decomposed spellings. Assert equal JSON output and verify that neither private spelling enters the report. Allow the host filesystem to normalize a name.
+**Acceptance criteria** Create equivalent projects in separate temporary parents with composed and decomposed Unicode names. Compare structured JSON under identical host inputs. Check that raw and JSON-escaped private spellings are absent. Allow filesystem normalization.
 
 ## 03 Test process environment key casing
 
@@ -30,7 +55,7 @@ Windows process environment lookups are case-insensitive. Unix lookups are case-
 
 **Relevant files** [Engine environment lookup](../internal/engine/scan.go), [scan tests](../internal/engine/scan_test.go), [environment rule](../internal/rules/system.go).
 
-**Acceptance criteria** Declare a synthetic required key and set only its case variant in the process. Assert the expected `ENV001` state on each OS, provide a same-case control, and check that neither key nor value is printed.
+**Acceptance criteria** Use a synthetic required key with no dotenv assignment. A nonempty process value using a case variant should yield `ENV001` PASS on Windows and ERROR on case-sensitive Unix. Test matching-case PASS and absent ERROR on both. Assert that neither key nor value appears in output.
 
 ## 04 Document JSON exit handling in CI
 
@@ -40,7 +65,7 @@ A scan can emit useful JSON and exit 1. CI examples need to preserve the report 
 
 **Relevant files** [README](../README.md), [report writer](../internal/report/report.go), [conflict fixture](../testdata/conflicts).
 
-**Acceptance criteria** Add a copyable shell example that captures exit 0 and 1 reports, treats exit 2 as a failed invocation, and shows how to count `UNKNOWN` findings. Run it against an empty temporary directory, the conflict fixture and a deliberately invalid CLI invocation.
+**Acceptance criteria** Add a runnable POSIX shell example using `jq` that captures JSON for exits 0 and 1, handles exit 2 as an invocation failure and counts `UNKNOWN` findings. Reproduce all three branches using controlled host inputs, the conflict fixture and a deliberately invalid command.
 
 ## 05 Verify terminal color controls
 
@@ -60,7 +85,7 @@ A direct pip launcher can point to a different interpreter path. A wrapper can h
 
 **Relevant files** [Probe implementation](../internal/probe/probe.go), [probe tests](../internal/probe/probe_test.go), [privacy guide](PRIVACY.md).
 
-**Acceptance criteria** Show one synthetic direct launcher and one `/usr/bin/env` wrapper. Record rule states and describe how to confirm the intended interpreter locally. Include a probe test if the direct or wrapper case is missing. Use redacted paths in the guide.
+**Acceptance criteria** Link the existing direct-launcher and `/usr/bin/env` wrapper tests. Show the redacted `PY004` evidence for each and explain how to compare the intended interpreter with `python -m pip --version`. Use synthetic paths and avoid adding duplicate fixtures.
 
 ## 07 Test common file encodings
 
@@ -70,7 +95,7 @@ Git and editors can produce LF or CRLF files and may add a UTF-8 byte order mark
 
 **Relevant files** [Config reader](../internal/config/config.go), [config tests](../internal/config/config_test.go).
 
-**Acceptance criteria** Add a table that feeds equivalent JSON, Python requirement, and dotenv configurations with their supported newline and UTF-8 BOM variants. Compare parsed evidence and findings with a baseline. Include one invalid UTF-8 control that stays unresolved.
+**Acceptance criteria** Table-test `package.json`, `pyproject.toml` and dotenv with LF, CRLF and optional UTF-8 BOM. Compare parsed evidence and findings with the baseline. Include a malformed UTF-8 control that stays unresolved.
 
 ## 08 Report each required environment key once
 
