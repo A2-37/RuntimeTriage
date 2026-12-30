@@ -1,19 +1,19 @@
-# Contribution issue drafts
+# Contribution backlog
 
-These drafts can be copied into individual GitHub issues. Each has a bounded change and its own checks. Follow the [contributing guide](../CONTRIBUTING.md) and use the [rule and fixture guide](ADDING_A_RULE.md) for synthetic test inputs. Combine changes only where a maintainer identifies an actual dependency. Findings, examples, and test output should use safe synthetic data.
+The six published issues below link to their GitHub threads. The remaining entries are proposals. Each has a bounded change and its own checks. Follow the [contributing guide](../CONTRIBUTING.md) and use the [rule and fixture guide](ADDING_A_RULE.md) for synthetic test inputs. Combine changes only where a maintainer identifies an actual dependency. Findings, examples, and test output should use safe synthetic data.
 
 ## First contributions
 
-These six drafts each have one bounded deliverable, an existing test or example to build on, and a result a reviewer can reproduce. None is posted. Use `good first issue` and `help wanted` for each, plus the label in the table.
+These six drafts each have one bounded deliverable, an existing test or example to build on, and a result a reviewer can reproduce. Each was opened with `good first issue` and `help wanted` plus its topic label. Check the linked issue for current status and leave a comment before starting.
 
-| Draft | Label | Why it helps |
-| --- | --- | --- |
-| [01 Document version alias diagnostics](#01-document-version-alias-diagnostics) | `documentation` | Compare a moving Node alias and a numeric pin in the same project. |
-| [02 Test Unicode equivalent scan roots](#02-test-unicode-equivalent-scan-roots) | `testing` | Prove equivalent Unicode folder names yield the same redacted findings. |
-| [03 Test process environment key casing](#03-test-process-environment-key-casing) | `testing` | Pin down the effect of OS-specific environment key casing. |
-| [04 Document JSON exit handling in CI](#04-document-json-exit-handling-in-ci) | `documentation` | Give CI users a working JSON example that preserves exit codes. |
-| [06 Document pip launcher evidence](#06-document-pip-launcher-evidence) | `documentation` | Explain which pip launchers can identify a Python interpreter. |
-| [07 Test common file encodings](#07-test-common-file-encodings) | `testing` | Prevent editor line endings and UTF-8 BOMs from changing project evidence. |
+| GitHub | Scope | Label | Why it helps |
+| --- | --- | --- | --- |
+| [#1](https://github.com/CristianFPS101/RuntimeTriage/issues/1) | [01 Document version alias diagnostics](#01-document-version-alias-diagnostics) | `documentation` | Compare a moving Node alias and a numeric pin in the same project. |
+| [#2](https://github.com/CristianFPS101/RuntimeTriage/issues/2) | [02 Test Unicode equivalent scan roots](#02-test-unicode-equivalent-scan-roots) | `testing` | Prove equivalent Unicode folder names yield the same redacted findings. |
+| [#3](https://github.com/CristianFPS101/RuntimeTriage/issues/3) | [03 Test process environment key casing](#03-test-process-environment-key-casing) | `testing` | Pin down the effect of OS-specific environment key casing. |
+| [#4](https://github.com/CristianFPS101/RuntimeTriage/issues/4) | [04 Document JSON exit handling in CI](#04-document-json-exit-handling-in-ci) | `documentation` | Give CI users a working JSON example that preserves exit codes. |
+| [#5](https://github.com/CristianFPS101/RuntimeTriage/issues/5) | [06 Document pip launcher evidence](#06-document-pip-launcher-evidence) | `documentation` | Explain which pip launchers can identify a Python interpreter. |
+| [#6](https://github.com/CristianFPS101/RuntimeTriage/issues/6) | [07 Test common file encodings](#07-test-common-file-encodings) | `testing` | Prevent editor line endings and UTF-8 BOMs from changing project evidence. |
 
 ### Label guide
 

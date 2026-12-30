@@ -1,37 +1,58 @@
 # RuntimeTriage
 
-**Find out why a project works locally and fails in CI.** RuntimeTriage compares Python and Node.js requirements with installed tools, local version pins, package managers, environment declarations and GitHub Actions. Each finding points to the files and evidence behind it.
+**Find the version mismatch behind a failing CI job.** Compare Python and Node.js requirements with the tools on PATH, package managers, environment declarations and GitHub Actions. The CLI runs locally, reads configuration and never runs repository scripts. Incomplete evidence stays `UNKNOWN`.
 
-The CLI runs locally, reads configuration and never runs repository scripts. It needs no account or network service. If the evidence is incomplete, the report says `UNKNOWN`.
+**[Download v0.1.0-beta.1](https://github.com/CristianFPS101/RuntimeTriage/releases/tag/v0.1.0-beta.1)** · [Install](#quick-install) · [First issues](https://github.com/CristianFPS101/RuntimeTriage/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contribute](CONTRIBUTING.md)
 
-## One failing CI job
+## Why does only Node 18 fail?
 
-A project pins Node 18 in `.nvmrc`. Its `package.json` requires Node 20 through 22. The CI matrix tests 18, 20 and 22. Here are two rows from a Windows AMD64 scan of the [included fixture](testdata/conflicts).
+The [example project](testdata/conflicts) tests Node 18, 20 and 22. Its local pin selects 18. Its package requires 20 through 22. Run this from a checkout with RuntimeTriage on PATH.
 
-```text
-> runtimetriage scan --path testdata/conflicts --summary --no-color
-RuntimeTriage 0.1.0-beta.1  |  Projects 1 (Python, JavaScript)  |  ERROR 8  |  WARNING 1  |  UNKNOWN 3  |  PASS 10  |  SKIPPED 2
-ERROR  JS003  Node.js declaration agreement  |  root / .nvmrc, package.json engines.node  |  .nvmrc >=18.0.0 <19.0.0. package.json engines.node >=20.0.0 <23.0.0
-ERROR  CI001  CI runtime compatibility  |  workflow #1 line 12  |  node >=18.0.0 <19.0.0 compared with package.json engines.node >=20.0.0 <23.0.0
+```console
+$ runtimetriage scan --path testdata/conflicts --no-color
+  JS003 · Node.js declaration agreement
+    A runtime pin can disagree with engines.node.
+    Severity: error
+    Observed: .nvmrc >=18.0.0 <19.0.0. package.json engines.node >=20.0.0 <23.0.0
+    Expected: All Node.js declarations share a possible release.
+    Source: root / .nvmrc, package.json engines.node
+    Remediation: Align .nvmrc, .node-version and package.json.
+    Verification: observed
 ```
 
-Only the Node 18 job conflicts with the declared range. Check which versions the project intends to support before editing the pin or the matrix. Run `runtimetriage explain CI001` for the comparison rules. The fixture deliberately exits 1. Other findings and totals depend on the host.
+This is one finding from the Windows AMD64 beta. The fixture deliberately exits 1. The [workflow](testdata/conflicts/.github/workflows/test.yml#L12) produces a separate `CI001` result for each matrix entry.
+
+| Node version | 18 | 20 | 22 |
+| --- | --- | --- | --- |
+| Compatible with `engines.node` | ERROR | PASS | PASS |
+
+If Node 18 is still supported, review the declared range. Otherwise, align the pin and matrix with the intended versions. Run `runtimetriage explain CI001` for the evidence and limits.
 
 [30-second demo](docs/DEMO.md) · [Release notes](docs/RELEASE_NOTES.md) · [24 public configuration samples](docs/VALIDATION.md) · [CI findings](docs/CI_AUDIT.md)
 
 ## Quick install
 
-Download the [v0.1.0-beta.1 prerelease](https://github.com/CristianFPS101/RuntimeTriage/releases/tag/v0.1.0-beta.1) binary for your platform and `SHA256SUMS`. [Verify the checksum and GitHub attestation](docs/RELEASE.md#verify-a-download) before running it. Rename the binary to `runtimetriage` or `runtimetriage.exe`. On Linux and macOS, run `chmod +x runtimetriage`.
+**With Go 1.25 or newer**, install the pinned beta. Put `GOBIN` (by default `GOPATH/bin`) on PATH.
+
+```sh
+go install github.com/CristianFPS101/RuntimeTriage/cmd/runtimetriage@v0.1.0-beta.1
+runtimetriage version
+runtimetriage scan --summary
+```
+
+**Without Go**, choose the standalone binary for your OS and CPU.
+
+Download the binary and [SHA256SUMS](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/SHA256SUMS). [Verify the checksum and GitHub attestation](docs/RELEASE.md#verify-a-download) before running it. Rename the binary to `runtimetriage` or `runtimetriage.exe`. On Linux and macOS, run `chmod +x runtimetriage`.
 
 From the download directory, run `./runtimetriage scan --path /path/to/project --summary`. In PowerShell, use `.\runtimetriage.exe scan --path . --summary` and change `.` to the project directory.
 
 | Download platform | Native source tests and CLI smoke test | Additional cross-compiled target |
 | --- | --- | --- |
-| Windows | AMD64 | ARM64 |
-| Linux | AMD64 | ARM64 |
-| macOS (`darwin`) | ARM64 | AMD64 |
+| Windows | [AMD64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_windows_amd64.exe) | [ARM64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_windows_arm64.exe) |
+| Linux | [AMD64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_linux_amd64) | [ARM64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_linux_arm64) |
+| macOS (`darwin`) | [ARM64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_darwin_arm64) | [AMD64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_darwin_amd64) |
 
-[GitHub Actions run 52673658779](https://github.com/CristianFPS101/RuntimeTriage/actions/runs/52673658779) passed on those three native hosts. A separate Linux job builds all six download files. See the [verification report](docs/VERIFICATION.md) for the difference between source tests and binary checks.
+The [beta workflow](https://github.com/CristianFPS101/RuntimeTriage/actions/runs/52676035146) passed on all three native hosts. A Linux job built all six download files. The published Windows AMD64 executable was also tested directly. See the [verification report](docs/VERIFICATION.md) for the difference between source tests and binary checks.
 
 ## Build from source
 
@@ -67,6 +88,24 @@ Choose at most one structured format. Redirect stdout to a file outside the proj
 
 **Exit codes** are 0 for no confirmed errors, 1 for one or more ERROR findings and 2 for a usage, scan or output failure. PASS records a successful check. WARNING flags an ambiguity or concern. SKIPPED indicates a check with no applicable input. UNKNOWN identifies insufficient evidence. A zero exit can include UNKNOWN. Automation requiring full verification should also check `findings[].state`.
 
+## Add a GitHub Actions step
+
+In an existing Linux job with the project checked out and Go 1.25 or newer on PATH, add this step after setting up the runtimes you want to check.
+
+```yaml
+- name: Check project requirements
+  shell: bash
+  env:
+    GOTOOLCHAIN: local
+    GOWORK: 'off'
+    GOBIN: ${{ runner.temp }}/runtimetriage-bin
+  run: |
+    go install github.com/CristianFPS101/RuntimeTriage/cmd/runtimetriage@v0.1.0-beta.1
+    "$GOBIN/runtimetriage" scan --summary --no-color
+```
+
+Installation downloads the pinned Go module. The scan runs offline and uses the runner's tools. A confirmed error or invocation failure fails the step. Review host-specific requirements before making this check mandatory.
+
 ## What it checks
 
 | Rules | Evidence |
@@ -99,9 +138,13 @@ Ordinary examples are optional. RuntimeTriage reads `.env` only when explicit re
 
 The parser supports a subset of TOML, dotenv, version expressions and GitHub Actions YAML. It does not interpret arbitrary source code, build scripts, general YAML aliases, dynamic version managers, custom shell functions or every Windows launcher. Only recognized external native installations can receive a version probe. Unverified versions remain UNKNOWN. Read the [privacy and execution boundaries](docs/PRIVACY.md) before scanning an untrusted checkout.
 
+## Make a first contribution
+
+Pick a small [documentation or testing issue](docs/ISSUES.md#first-contributions). For example, [show how to keep a JSON report when a scan fails](https://github.com/CristianFPS101/RuntimeTriage/issues/4) or [test environment key casing across platforms](https://github.com/CristianFPS101/RuntimeTriage/issues/3). Check the live thread before starting. Use synthetic data and follow the [contributing guide](CONTRIBUTING.md).
+
 ## Project
 
 - [Technical specification](docs/ARCHITECTURE.md) and [implementation checklist](docs/IMPLEMENTATION.md)
 - [Verification report](docs/VERIFICATION.md), [release instructions](docs/RELEASE.md) and [comparison with other tools](docs/RESEARCH.md)
-- [Contribution guide](CONTRIBUTING.md), [adding a rule](docs/ADDING_A_RULE.md), [20 proposed issues](docs/ISSUES.md) and [roadmap](ROADMAP.md)
+- [Contribution guide](CONTRIBUTING.md), [adding a rule](docs/ADDING_A_RULE.md), [contribution backlog](docs/ISSUES.md) and [roadmap](ROADMAP.md)
 - [Security reporting](SECURITY.md), [conduct](CODE_OF_CONDUCT.md), [changelog](CHANGELOG.md) and [MIT license](LICENSE)
