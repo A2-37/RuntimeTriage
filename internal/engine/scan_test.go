@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -55,6 +56,51 @@ func TestFixture(t *testing.T) {
 		t.Errorf("matrix legs %d", count)
 	}
 	has(t, r, "ENV001", rules.Pass)
+}
+func TestENV001ProcessKeyCase(t *testing.T) {
+	const key = "RT_TEST_CASE_KEY"
+	const lower = "rt_test_case_key"
+	const value = "synthetic-case-test-value"
+	d := t.TempDir()
+	write(t, d, "package.json", "{}")
+	write(t, d, ".env.required", key+"\n")
+	t.Setenv("PATH", t.TempDir())
+	for _, name := range []string{key, lower} {
+		t.Setenv(name, "") // Register cleanup before removing any inherited value.
+		if err := os.Unsetenv(name); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	lowerState := rules.Error
+	if runtime.GOOS == "windows" {
+		lowerState = rules.Pass
+	}
+	for _, tc := range []struct {
+		name, spelling string
+		want           rules.State
+	}{
+		{"exact", key, rules.Pass},
+		{"lowercase", lower, lowerState},
+		{"absent", "", rules.Error},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.spelling != "" {
+				t.Setenv(tc.spelling, value)
+			}
+			r := scanFixture(t, d)
+			has(t, r, "ENV001", tc.want)
+			b, err := json.Marshal(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, private := range []string{key, lower, value} {
+				if strings.Contains(string(b), private) {
+					t.Fatal("JSON report exposed process environment data")
+				}
+			}
+		})
+	}
 }
 func write(t *testing.T, d, n, body string) {
 	t.Helper()
