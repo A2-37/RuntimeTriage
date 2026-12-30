@@ -81,3 +81,39 @@ jobs:
           "$binary" scan --path testdata/conflicts --summary --no-color > "$RUNNER_TEMP/fixture.txt" || code=$?
           test "$code" = 1
           grep -q "ERROR  JS003" "$RUNNER_TEMP/fixture.txt"
+      - name: Test runner inputs, verification and signed CLI integration
+        env:
+          RT_TEST_LIVE: '1'
+        run: node --test action/scan.test.cjs
+      - name: Prepare a literal path containing spaces, Unicode and shell syntax
+        shell: node "{0}"
+        run: |
+          require('node:fs').cpSync('testdata/conflicts', 'test Ω $(echo literal) & fixture', {recursive:true})
+      - name: Exercise the local Action against a deliberate conflict
+        id: diagnostic
+        continue-on-error: true
+        uses: ./
+        with:
+          path: 'test Ω $(echo literal) & fixture'
+          mode: enforce
+          upload-artifact: 'true'
+      - name: Verify Action outputs and uploaded reports
+        shell: node "{0}"
+        env:
+          OUTCOME: ${{ steps.diagnostic.outcome }}
+          REPORT: ${{ steps.diagnostic.outputs.json-path }}
+          MARKDOWN: ${{ steps.diagnostic.outputs.markdown-path }}
+          ERRORS: ${{ steps.diagnostic.outputs.errors }}
+          BLOCKED: ${{ steps.diagnostic.outputs.blocked }}
+          ARTIFACT_ID: ${{ steps.diagnostic.outputs.artifact-id }}
+        run: |
+          const fs = require('node:fs')
+          const assert = require('node:assert/strict')
+          const { REPORT, MARKDOWN, ERRORS, BLOCKED, ARTIFACT_ID } = process.env
+          const report = JSON.parse(fs.readFileSync(REPORT, 'utf8'))
+          assert.ok(report.findings.some(f => f.id === 'JS003' && f.state === 'ERROR'))
+          assert.equal(report.findings.filter(f => f.state === 'ERROR').length, Number(ERRORS))
+          assert.match(fs.readFileSync(MARKDOWN, 'utf8'), /JS003 ERROR/)
+          assert.equal(BLOCKED, 'true')
+          assert.equal(process.env.OUTCOME, 'failure')
+          assert.ok(Number(ARTIFACT_ID) > 0)

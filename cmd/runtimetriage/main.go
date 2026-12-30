@@ -13,7 +13,7 @@ import (
 	"github.com/CristianFPS101/RuntimeTriage/internal/rules"
 )
 
-var version = "0.1.0-beta.1"
+var version = "0.1.0-beta.2"
 
 const usage = `Usage
   runtimetriage scan [--path DIR] [--json | --markdown | --summary] [--no-color]

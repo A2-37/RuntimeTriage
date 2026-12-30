@@ -2,6 +2,12 @@ package main
 
 import "testing"
 
+func TestDefaultVersion(t *testing.T) {
+	if defaultVersion != "0.1.0-beta.2" {
+		t.Fatalf("unexpected release default %q", defaultVersion)
+	}
+}
+
 func TestBetaVersion(t *testing.T) {
 	for _, v := range []string{"0.1.0", "0.1.0-beta.1", "0.1.0-beta.12"} {
 		if !releaseVersion.MatchString(v) {

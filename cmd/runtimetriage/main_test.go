@@ -28,7 +28,7 @@ func TestCommandDispatch(t *testing.T) {
 		{"scan help", []string{"scan", "--help"}, 0, "--path"},
 		{"rules help", []string{"rules", "--help"}, 0, "runtimetriage rules"},
 		{"version help", []string{"version", "-h"}, 0, "runtimetriage version"},
-		{"version", []string{"version"}, 0, "0.1.0-beta.1"},
+		{"version", []string{"version"}, 0, "0.1.0-beta.2"},
 		{"rules", []string{"rules"}, 0, "Available rules"},
 		{"unknown command", []string{"private-arg"}, 2, "unknown command"},
 		{"unknown flag", []string{"scan", "--private-arg"}, 2, "invalid scan arguments"},
@@ -133,7 +133,7 @@ func TestScanFormatsAndNoWrites(t *testing.T) {
 		switch format {
 		case "--json":
 			var result rules.Report
-			if err := json.Unmarshal(out.Bytes(), &result); err != nil || result.Version != "0.1.0-beta.1" {
+			if err := json.Unmarshal(out.Bytes(), &result); err != nil || result.Version != "0.1.0-beta.2" {
 				t.Fatalf("invalid report: %+v %v", result, err)
 			}
 		case "--markdown":

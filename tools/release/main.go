@@ -18,7 +18,7 @@ import (
 	"strings"
 )
 
-const defaultVersion = "0.1.0-beta.1"
+const defaultVersion = "0.1.0-beta.2"
 
 var releaseVersion = regexp.MustCompile(`^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}(-beta\.[1-9][0-9]{0,8})?$`)
 
@@ -50,7 +50,7 @@ func main() {
 	verifyOnly := flag.Bool("verify", false, "verify existing artifacts without building")
 	flag.Parse()
 	if flag.NArg() != 0 || !releaseVersion.MatchString(*version) {
-		fmt.Fprintln(os.Stderr, "expected flags only and a release version such as 0.1.0-beta.1")
+		fmt.Fprintln(os.Stderr, "expected flags only and a release version such as "+defaultVersion)
 		os.Exit(2)
 	}
 	action := build

@@ -1,0 +1,89 @@
+name: RuntimeTriage
+description: Diagnose Python and Node.js runtime conflicts and report GitHub Actions matrix compatibility.
+author: CristianFPS101
+branding:
+  icon: activity
+  color: blue
+inputs:
+  path:
+    description: Existing directory relative to the workspace
+    default: '.'
+  version:
+    description: Reviewed CLI release, currently v0.1.0-beta.1 only
+    default: 'v0.1.0-beta.1'
+  fail-on:
+    description: Cumulative threshold, error, warning, unknown or never
+    default: 'error'
+  mode:
+    description: Enforce thresholds or report without blocking
+    default: 'enforce'
+  upload-artifact:
+    description: Upload JSON and Markdown together for seven days
+    default: 'false'
+outputs:
+  projects:
+    description: Detected project scopes
+    value: ${{ steps.scan.outputs.projects }}
+  errors:
+    description: ERROR count
+    value: ${{ steps.scan.outputs.errors }}
+  warnings:
+    description: WARNING count
+    value: ${{ steps.scan.outputs.warnings }}
+  unknown:
+    description: UNKNOWN count
+    value: ${{ steps.scan.outputs.unknown }}
+  passed:
+    description: PASS count
+    value: ${{ steps.scan.outputs.passed }}
+  skipped:
+    description: SKIPPED count
+    value: ${{ steps.scan.outputs.skipped }}
+  blocked:
+    description: Whether policy blocks this job
+    value: ${{ steps.scan.outputs.blocked }}
+  json-path:
+    description: Absolute JSON file path on this runner
+    value: ${{ steps.scan.outputs.json-path }}
+  markdown-path:
+    description: Absolute Markdown file path on this runner
+    value: ${{ steps.scan.outputs.markdown-path }}
+  artifact-id:
+    description: GitHub artifact ID when upload is enabled
+    value: ${{ steps.upload.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+    - name: Verify the release and scan once
+      id: scan
+      shell: node "{0}"
+      working-directory: ${{ runner.temp }}
+      env:
+        NODE_OPTIONS: ''
+        RT_PATH: ${{ inputs.path }}
+        RT_VERSION: ${{ inputs.version }}
+        RT_FAIL_ON: ${{ inputs.fail-on }}
+        RT_MODE: ${{ inputs.mode }}
+        RT_UPLOAD: ${{ inputs.upload-artifact }}
+      run: |
+        require(require('node:path').join(process.env.GITHUB_ACTION_PATH, 'action', 'scan.cjs')).main()
+    - name: Upload the diagnostic reports
+      id: upload
+      if: steps.scan.outputs.upload == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ steps.scan.outputs.artifact-name }}
+        path: |
+          ${{ steps.scan.outputs.json-path }}
+          ${{ steps.scan.outputs.markdown-path }}
+        retention-days: 7
+        if-no-files-found: error
+    - name: Apply the selected threshold
+      if: steps.scan.outputs.blocked == 'true'
+      shell: node "{0}"
+      working-directory: ${{ runner.temp }}
+      env:
+        NODE_OPTIONS: ''
+      run: |
+        console.error('::error::RuntimeTriage findings reached the selected threshold. See the job summary.')
+        process.exit(1)
