@@ -1,0 +1,9 @@
+name: TypeScript compatibility fixture
+on: push
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ vars.PROJECT_NODE_VERSION }}

@@ -1,0 +1,5 @@
+{
+  "name": "runtime-triage-typescript-fixture",
+  "private": true,
+  "engines": {"node": ">=20 <23"}
+}
