@@ -1,0 +1,29 @@
+name: Bug report
+description: Report incorrect diagnostic results or a scan failure
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data. Remove private paths, credentials, and environment values.
+        For a security vulnerability, use the repository's Security tab and follow SECURITY.md.
+  - type: input
+    id: version-platform
+    attributes:
+      label: RuntimeTriage version and platform
+      description: Include the output of runtimetriage version and your OS and architecture.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Give the command, relevant configuration, and steps to reproduce the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: Include the rule ID, evidence, and exit code if available.
+    validations:
+      required: true

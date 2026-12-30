@@ -1,0 +1,24 @@
+name: Feature request
+description: Propose a diagnostic rule or contributor improvement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe the environment conflict or workflow gap you encounter.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Available evidence
+      description: List relevant configuration or system facts and what could make the result uncertain. Use synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Explain what RuntimeTriage should report and what a developer could do with that result.
+    validations:
+      required: true

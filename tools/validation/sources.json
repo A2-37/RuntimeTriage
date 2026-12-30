@@ -1,0 +1,243 @@
+{
+  "pallets/flask": {
+    "commit": "49943b5a94413a530761350f04e896f76e8d620e",
+    "files": {
+      "pyproject.toml": "sha256:4a55dd7e69bca85ecba232489bda7f89bb8620dde35e8f5eb08a92f4087d74cb",
+      "uv.lock": "sha256:ddc0f6ee37a294606f52a177db183b7949031c231aed810298ed7ab432d9cb09",
+      ".github/workflows/tests.yaml": "sha256:b9e91de90c44bd4d2926296389d96e20c7105c979afbc228022c198c7b6bc51b"
+    }
+  },
+  "pallets/click": {
+    "commit": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+    "files": {
+      "pyproject.toml": "sha256:6b5e8d45697001de4b088367edf4c0806d0ebee2eefe2cac0b2b6c9e44d7d938",
+      "uv.lock": "sha256:57380c9f6f8ff549bf3d47e048fcb1120e2afbee9f4435db28ccad662764d2ac",
+      ".github/workflows/tests.yaml": "sha256:09413e0d378bfbc353ddb15039fa6400082b0cf41f6af924139c0f52f58c8412"
+    }
+  },
+  "psf/requests": {
+    "commit": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
+    "files": {
+      "pyproject.toml": "sha256:345f26b9f691435e39d0eb6f7f4150a390f43175b22f8d61ac95e7f2827f0a77",
+      ".github/workflows/lint.yml": "sha256:b71998fe33a12ad3a6e68c040d0b50f165adfb9da97ae929f2f09e76130f1589",
+      ".github/workflows/run-tests.yml": "sha256:411d82cbdca94b4943d9b8f480425e8b30991062da313212f8ba822ae72b7aff",
+      ".github/workflows/typecheck.yml": "sha256:3452fb8a3cd279bd56c530871c3345171165626fdf279db075511f610476206e"
+    }
+  },
+  "pydantic/pydantic": {
+    "commit": "46d5cfee040fbf054d1cf761dc834b7c70bcdfbb",
+    "files": {
+      "pyproject.toml": "sha256:b90c120254a065ad7c8ee2639cf0aa0a7f53826ced438144e42ab1d29c995f9b",
+      "uv.lock": "sha256:3d81b21e90678b6f60d233a7998305dc4c01f0be524c88e189684f01fbc3c00a",
+      ".github/workflows/ci.yml": "sha256:74c666c7cf5ac2019a0999012c4bf5cd7ad17d45642dfba5ef3e274d044b648f"
+    }
+  },
+  "fastapi/fastapi": {
+    "commit": "a9b888c8782b3b55113fabda9f56534857a81a05",
+    "files": {
+      ".python-version": "sha256:49a506dd32096b010d75205acf3430c9ae6c40351888129499e5a5e487126c93",
+      "pyproject.toml": "sha256:5212592a0afe35df382892184c7936aad88c934a9710298f8ef9b3c6dacb6a68",
+      "uv.lock": "sha256:10d02cedd75685a52c8dc118f682dd261b27981265d9a3a0e368aadc66edc68e",
+      ".github/workflows/build-docs.yml": "sha256:207ead2d9375ba49dddbc30c1bf73474473bcf7baeed44cd633701839db6971b",
+      ".github/workflows/test-redistribute.yml": "sha256:b867c4ba3ca8680608cc8f5c86718853bbc43f485f31f19dc871b6546e5fbca8",
+      ".github/workflows/test.yml": "sha256:2cf40f34c4deb525f6915f36a96a4cee5b4b8012b358d44915993da33ab3fa32"
+    }
+  },
+  "psf/black": {
+    "commit": "29cc28b5ff7a4821e2cf6decbb143bbc3adc8ade",
+    "files": {
+      "pyproject.toml": "sha256:b8780cc0c4e09157e3601d659648f79e6f8c6c906b920ad59e26e9089709a066",
+      ".github/workflows/lint.yml": "sha256:81876b1067314c1173a087d6b9edb0a42c5736b64353f61ff3dc6fc0e118d8c4",
+      ".github/workflows/release_tests.yml": "sha256:cd3ce405fc747515f87b824980b62174567b3f8fd1af73fceb30ffb457435595",
+      ".github/workflows/test.yml": "sha256:0f33ea0534409a06aff9f7b626b80d15fafd56efce439d479c5acb7957f7a45c"
+    }
+  },
+  "encode/httpx": {
+    "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+    "files": {
+      "pyproject.toml": "sha256:6879a987747f1d03a2e437ca5cc5111c909bd513db6471dd4dd8f4db8586edfe",
+      "requirements.txt": "sha256:8302c2b93af42df531e5364fa5f36789e9e0e127901149d5883e064d38eeac8a",
+      ".github/workflows/test-suite.yml": "sha256:6dc2c6b467ff41a5ac2b8015d46028946350a972bc25fcf387ab682daf478870"
+    }
+  },
+  "python-poetry/poetry": {
+    "commit": "1d651622f7e45a3e446c5034d4bb3021d9676183",
+    "files": {
+      "poetry.lock": "sha256:431fc75f51f844c91a8f3588f1dcc168521d1984861ca3d526c3d67f6b8cee72",
+      "pyproject.toml": "sha256:452473f14885c8871ffec8b5e82833d4769da96b1dd2c313ea46f2518dcebf0a",
+      ".github/workflows/.tests-matrix.yaml": "sha256:f164ac63c13fbfb01ca9a4c7140d1b91711a399babb676c07b0dbde8c0101aaf",
+      ".github/workflows/tests.yaml": "sha256:7ad7f4fbfde58f9a0979a3cbc2eab9f7524219ace8ece10bfd1522852d627802"
+    }
+  },
+  "Textualize/rich": {
+    "commit": "7d1483398facc2a90e7dd247cf5a355980fb2d97",
+    "files": {
+      ".python-version": "sha256:1253c91eccb2aac1c6ff2ac03fd69c1aaa0b221abd3d1bf5b563c12602452b4e",
+      "pyproject.toml": "sha256:6994170f956a6239756e95dea64085daec96e62059e1a8a1d87fc2d54c89987f",
+      "uv.lock": "sha256:79e045d1ae56de4c7256d5f25ae92ea4a98337cbb086f2f07929bd93abd4d1e9"
+    }
+  },
+  "pytest-dev/pytest": {
+    "commit": "653e9c293291b41b9681f814cdfd15bae43b9cfa",
+    "files": {
+      "pyproject.toml": "sha256:e543168f7cebe64affa301d7b2bea6c222a4742ff1cd7c9edd44896c6d00e639",
+      "uv.lock": "sha256:5d976c430f31c4f89ac2a1387905b38541a2b3f15a3205750a67473b050c77ac",
+      ".github/workflows/doc-check-links.yml": "sha256:676d95134aed97c11cb00ec7b4d85645f56dbf284395474f73fc0f28c34751c9",
+      ".github/workflows/test.yml": "sha256:fe709d79ce51ace70cad1879f6540499e72400abaf61503c7ccd6afcbcec3191"
+    }
+  },
+  "expressjs/express": {
+    "commit": "2b40687138943154feb41dbf378b3c795db54c72",
+    "files": {
+      "package.json": "sha256:6ce7b1433d336337469c7916a1f898f4584939c3ce5e77f351fc3b3bd4451b73",
+      ".github/workflows/ci.yml": "sha256:754c9e70d825a17394d28e5ae1398a8c0f29c66e488918b5b3ae1b770183038c"
+    }
+  },
+  "jquery/jquery": {
+    "commit": "1bb74a971d615351d3b9af62ef8a0f0e4b1a6286",
+    "files": {
+      "package-lock.json": "sha256:22c78fa805934cf189c5f994bb986702c317b6bac1c87bdf11a6286bd5d46683",
+      "package.json": "sha256:a35e171534a7e0ba7b82a810b2a97348136ee439803e394f255ed35d6d6e3a5a",
+      ".github/workflows/browser-tests-beta.yml": "sha256:7d278a58c0281ae8a6914561a08d23bf4d98d7f4ebb16a9818187c7bb0834595",
+      ".github/workflows/browser-tests.yml": "sha256:58e88ae875f909b9586ce513bc7d597347fef33381f5c0c85cdcbb64a9680052"
+    }
+  },
+  "eslint/eslint": {
+    "commit": "2fd4ebcd56af510419c40eb67859bc0bc4e234d4",
+    "files": {
+      "package.json": "sha256:8448c46ddf009ed95b9f68cc527b2c544c176a4ddd3d3308284c3b3a94fc207b",
+      ".github/workflows/ci.yml": "sha256:20778ff2d3c3396fffa8c5c75e5c26dae9f8f7a92db698947f65e20e9b8424e0",
+      ".github/workflows/docs-ci.yml": "sha256:72c1a40a8c18e60fa8ac3fb8d0712ba853c55560bc8897f9c80a867cc6c0c755",
+      ".github/workflows/ecosystem-tests.yml": "sha256:c64cef59b16194c6721eb99ddc1e96359029558c1d0c68f7adc48e2db9e926f5"
+    }
+  },
+  "prettier/prettier": {
+    "commit": "3a60c0aeb7a8cf76982be21a80daa94b735fccc7",
+    "files": {
+      "package.json": "sha256:89aec7015507377be004d51cdccf386de64a61d3e7d97595c470c9cefde85acc",
+      "tsconfig.json": "sha256:67834739cd2283182fa6119c68fe06d08e1f2e1b6e53176a2a0880fa61e3740e",
+      "yarn.lock": "sha256:8a760fdf60204296e194d756e3733eb13b34ca7cd29b244369a1ee2f01c0f008",
+      ".github/workflows/_build.yml": "sha256:9fa59333bd2da35f41c805cd1d2159a8ca8f1f4d0c5d56fc1a381e8e9da89d48",
+      ".github/workflows/check-sizes.yml": "sha256:74ddd1c6013aeb9664810e9f1fa9b341a460f0364a719cc61dc30f0f65793da9",
+      ".github/workflows/dev-package-test.yml": "sha256:7ea2ac4a293049e192bde738cf9baf8bd6c242aa3e14c1243b954927e1bbfb97"
+    }
+  },
+  "npm/cli": {
+    "commit": "7acc37758c66bd6c7fb04d80e21b61c2e886a71a",
+    "files": {
+      "package-lock.json": "sha256:87171b3c43a73fe677dc275b0ed08b07726a038bc17f9dcced7e0e39473c8af7",
+      "package.json": "sha256:bc60da611b2b3556f3c04834615640d81842092a159cb517498d49a7c2a2fb0e",
+      ".github/workflows/ci-libnpmaccess.yml": "sha256:c71ac29934e508c2186b9601605ddf349659a78130bd69f3457b5f79f3e68a3b",
+      ".github/workflows/ci-libnpmdiff.yml": "sha256:b8d89f563302659841531227c0070720d81e3158dea1080dc0baacb47a9f6e89",
+      ".github/workflows/ci-libnpmexec.yml": "sha256:382a8c6217e176a0595b13de9cd6ab28f4e15a016c9a8f7ae9ab2db5f2d45ac3"
+    }
+  },
+  "sindresorhus/got": {
+    "commit": "4167819633e1f340d1279e35a9996676dcbbc35f",
+    "files": {
+      "package.json": "sha256:4785cb69973bd7e3c96a3fac7c6a03778ec8c7e73663c445540311dfbade8ff8",
+      "tsconfig.json": "sha256:7450e1d4cf4bd412ec207a61508c9387b32d10c2af4303e3aaf96790d022179a",
+      ".github/workflows/main.yml": "sha256:51bfb8443fb18b7d7a19971ad09f1fd5145c4f1bf0dc634e9a4a403563889dfb"
+    }
+  },
+  "microsoft/TypeScript": {
+    "commit": "89f33179f4362995cc4a9d523e49493f52127b31",
+    "files": {
+      "package-lock.json": "sha256:da22458c1ba3f12f9ea84c3ad8055766fcfb5f70a37a9bcb6ffeda8aa15b6573",
+      "package.json": "sha256:7408f3bef0f19a948e4a664f1651753333ed4151ec0251ed12e9e5f93c592463",
+      ".github/workflows/accept-baselines-fix-lints.yaml": "sha256:4cd04b619b14bfd6a30c63b56483f34b8e82752fa66852372f61433262462025",
+      ".github/workflows/ci.yml": "sha256:3aea829e162ac358508d5ba45a5e56909be1865c1afc9009c1c658d08034785d",
+      ".github/workflows/pr-build.yml": "sha256:38f34664a3e7d4f0ba2796bac333114a70210c8db7e65ed30e972eb4af07ea8b"
+    }
+  },
+  "vitejs/vite": {
+    "commit": "744c1c3c6a98234674b51a081467c4c17e16337f",
+    "files": {
+      "package.json": "sha256:c1b62ff6adbf2cedd78d9e8a7983247810f838d34c18c124c1d7934ee8df2d7e",
+      "pnpm-lock.yaml": "sha256:8643640b03b3fbd3277be5b16f1b6c58e90a4d1b450f1a8b7e17eae8e08a54bd",
+      ".github/workflows/ci.yml": "sha256:de7ed36801ad1217ff3442beda2ebe6eef32a308352f199c9d21c54c8da75026",
+      ".github/workflows/ecosystem-ci-trigger.yml": "sha256:a1330ecbf682a965c24b2ba16c56145140b4186b5495b9efa496e5962434aba9",
+      "packages/create-vite/package.json": "sha256:38209943b0a20d995448fb389706e56344c449e659c62085e12667b0e9f53b02",
+      "packages/create-vite/tsconfig.json": "sha256:2e020e89d953ec3f568f756be4aa54d3c8dbc11ffd246ebc481ed55572b70726",
+      "packages/plugin-legacy/package.json": "sha256:1ad821b616d916cc75488869f080990c1a00b53e55486350035d70b2213738cc",
+      "packages/plugin-legacy/tsconfig.json": "sha256:29a96e47e7868492d8dec0a931f3f2400a3bf5af4d4e83299ac0036c03cfbe3a",
+      "packages/vite/package.json": "sha256:c7ca2b5a9de84601e6a1653fc51d4d4f27ec30c208b1c3b155dcc71e4b1cd04f",
+      "packages/vite/tsconfig.json": "sha256:887d3ebaf3ca3bfbc5bcb75746740876a707d0e5935a88b014d81edb620a8ea6"
+    }
+  },
+  "vuejs/core": {
+    "commit": "c1031d139e39c0fded91ce4a8bb71c7d2b07c5ae",
+    "files": {
+      ".node-version": "sha256:a784a891ee985530f25d616fa372d1b360fc9d4ef38932ab8dc2f45edfa5b01d",
+      "package.json": "sha256:9aa2a4d449288e89d42088e29be14c3435d3cc687808cfd85143daa467374501",
+      "pnpm-lock.yaml": "sha256:b4580fa0c44057a1d1303ddc4d77b3307e83535a574a9b23386772e4cc3da586",
+      "tsconfig.json": "sha256:ec07c33b85f392eaedbb0126bd8bd186ecb775b25a2f6f0f950504277ec96427",
+      ".github/workflows/ci.yml": "sha256:befd44a9bd8af92da6728c43351554f1e71c8056edfbe445ca8e9892f6889976",
+      ".github/workflows/ecosystem-ci-trigger.yml": "sha256:4bbab389ac528882ff5a87a941013178b6c33c37aa65ff35cec22a9a05902c1e",
+      ".github/workflows/test.yml": "sha256:55f91ea3fc00a20a781590c078a55d4ae7082a1517182bf07cf45c1b76c33d81",
+      "packages/compiler-core/package.json": "sha256:61317703e6941d9603936413ea74a3be6ee8e54b9d9989adc13d579a0593af57",
+      "packages/compiler-dom/package.json": "sha256:e9ded79d7ce01830f33c8abb3df59aaf449244c33ef6b54de11172e4dcfeb5fb",
+      "packages/compiler-sfc/package.json": "sha256:4b94fecf20e668cacddda45b637df11d43130484d918c1ff8aec0f8ae0f63f9d"
+    }
+  },
+  "pnpm/pnpm": {
+    "commit": "baa565896e3058d048d5dc0473443af2bd45a060",
+    "files": {
+      "package.json": "sha256:f5d2700c08db60b2f76ef577b09944b9b55a5a8cd2a53168ff890070a51f735d",
+      "pnpm-lock.yaml": "sha256:e2d2a2b7ebdc9669f4ba89236f8f3204b804714014270657633a65cf8b66a0f7",
+      ".github/workflows/ci-performance-bencher-upload.yml": "sha256:2cc595a722876cbc850620ef572a5ee0ae60c34b8c2684c620798eb71e70baab",
+      ".github/workflows/ci.yml": "sha256:ed78266ad4cf5b47a8aba6b106356c71584a7f97717c874117bbde9005b2e2dc",
+      ".github/workflows/pacquet-ci.yml": "sha256:bf2f91c68c9a2f1ffb6bcee1788e2df285843b4232ff048e200bfb4ab812e275"
+    }
+  },
+  "yarnpkg/berry": {
+    "commit": "195744d1cae6ff97a12374f0d8c1694f6b7ef8a5",
+    "files": {
+      "package.json": "sha256:67bdee074c7971b5b8b1ce6ab08660664a46a616baa3f15e184127b969919f24",
+      "tsconfig.json": "sha256:79873b818d1b3c9c922bf4cf8cc6f6bba2bfd9db300d5a9c8721ad3905c8862f",
+      "yarn.lock": "sha256:9ed5f22330af85937143abdf87bd6b0139602504682f2d63097aa70ab6097e1b",
+      ".github/workflows/e2e-esbuild-workflow.yml": "sha256:45a0b181911030cfc02e4a7696822b5ddf25ea78877f831bcb6f230d23e0f7b8",
+      ".github/workflows/e2e-eslint-workflow.yml": "sha256:794cea7388ed1ac15670de34bba1ac184d4f656b9e39c522957f7c42b2f48316",
+      ".github/workflows/e2e-vitest-workflow.yml": "sha256:5d315291fc4b9a535f9e9f3e91aa3202fdfacce42e473ab2e8ab516a8597d772",
+      "packages/acceptance-tests/package.json": "sha256:6981fcb56614094124e41fe42aecb223df7ee40118a3f2b06b290781d8962ec2",
+      "packages/docusaurus/package.json": "sha256:e4b8bdf6e7fb06ecab55312f3788e3743a88138a4263db0a075b1be28ee758f4",
+      "packages/docusaurus/tsconfig.json": "sha256:fd464d270861c77df6ab52cd311b61c88e527e874b3dadb7c6f6a80219c1d9c0",
+      "packages/eslint-config/package.json": "sha256:90ab50de3f5f20f139bf7f7b4f51805316ce6e3788d8d6c7bd63e95a26260d4b"
+    }
+  },
+  "reduxjs/redux": {
+    "commit": "2352ab0312d0c31808204757b9e874ad399657fc",
+    "files": {
+      "package.json": "sha256:f1c2a5ced3c7834e970d819baa59eeba38f04964dce6d02cd4b016da60034790",
+      "pnpm-lock.yaml": "sha256:c0c73d37cfc56d198694ffddb40ff8eae7ac705f4429eca474d72ddbeca8435c",
+      "tsconfig.json": "sha256:38de585bf3b667a8c63f689445de7d54e382fae16e2b35fc66bbebc473acf698",
+      ".github/workflows/test.yaml": "sha256:655308adef1c02f7101079ac88bf12a65a4786e7191eeb3084ed782d0ed41abf"
+    }
+  },
+  "axios/axios": {
+    "commit": "e9c14fc86c19d0ae803f6b4f0cb318e6c94b1787",
+    "files": {
+      "package-lock.json": "sha256:88b5383fc2f9d6aaa410b0f5c6bd6d57d62b07c7ef5dc79b4e238ce91d64d6fc",
+      "package.json": "sha256:e7c1580c29cb291b07dc8d96620fb94988e47beb41486417c734539e046614f9",
+      "tsconfig.json": "sha256:3828e5d93bba247403db497658dfd6d700c00604480f95bfac2ee6307325ea7d",
+      ".github/workflows/lockfile-lint.yml": "sha256:5efe2fd73de202296849226602f7f681d6f97a6e20f2dedac00868b5d768d0a8",
+      ".github/workflows/run-ci.yml": "sha256:9afe526aed0588402bdb5fe1e93d63cb7670b442ef4f5e7a188aafcc069b2297",
+      ".github/workflows/verify-build-reproducibility.yml": "sha256:65a9e2c997c7c71576c2ee62b3ca874e7f42d5ed38ffecf66364129251b22a15"
+    }
+  },
+  "facebook/react": {
+    "commit": "599f5cd016e136d27f191af4312be13d20284397",
+    "files": {
+      ".nvmrc": "sha256:cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
+      "package.json": "sha256:c038ce1aff9bf2b4d149616a7b8c8c5e41af1252abd6833397f13becb66815d3",
+      "yarn.lock": "sha256:a2697bf14e3dd28fd1b0836ec88facd1618c24161c67bec589b338bfe69f1ec5",
+      ".github/workflows/devtools_regression_tests.yml": "sha256:cae4886d66e87a25eb6647f1283542b785cd82dae8b609fb9e368c93afb07832",
+      ".github/workflows/runtime_build_and_test.yml": "sha256:39b7ce8fd6d562b72c4c34e2f66fd11b280381583ba41d645e5cd666cd68cb59",
+      ".github/workflows/runtime_eslint_plugin_e2e.yml": "sha256:ec6eff8d3bbd9faf9d220a2e84830f06935ca6d9b0d9ba335cc4ee306a545b1d",
+      "packages/dom-event-testing-library/package.json": "sha256:8f80470c73e521417375f6315163e3130b3cff7f90915d81ecf92b84589472f1",
+      "packages/eslint-plugin-react-hooks/package.json": "sha256:7048314365b3301526933c6bda0e4188e9c72afdf7e88d7f9e87fdfa83b16a2f",
+      "packages/eslint-plugin-react-hooks/tsconfig.json": "sha256:4b66eec19d990ab6db45fb11543f51a4c31934bc85d2119fc287dbf98c608870",
+      "packages/internal-test-utils/package.json": "sha256:4b89cd57b0f6c4b23752fa1764ac9043304555073d4c3bf7600c2b251fa2fc51"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# Privacy and execution boundaries
+
+RuntimeTriage reads local configuration, host PATH entries, VIRTUAL_ENV and explicitly declared process variables. There is no network client, telemetry, persisted history, dependency installer or remediation command. The scanner writes reports only to the supplied output stream.
+
+## What may appear in a report
+
+- Stable rule text, tool names, known configuration basenames and line numbers
+- Counts, ordinal project and workflow labels, PATH positions and normalized numeric versions
+- Presence, absence or emptiness of required variables
+
+Raw environment values, key names, usernames, full paths, unrecognized filenames, action expressions, command output and raw parser errors are excluded. A report still reveals tool versions and aspects of project layout. Review it before posting. Redacting a screenshot or shell transcript is a separate responsibility.
+
+## What may run
+
+Only the first eligible external Python, Node.js or Bun candidate can receive fixed version arguments. Python receives `-I -S -B --version`. Node.js and Bun receive `--version`. The working directory is the filesystem root on Unix and SystemRoot on Windows. The child gets a minimal locale environment plus OS-required entries. The probe discards stderr, caps stdout at 512 bytes and times out after two seconds. Only a supported numeric version is retained.
+
+The scanner checks native format, resolves links and excludes the scan tree and enclosing Git checkout. It trusts standard host installation directories, including /usr/bin and /usr/local/bin, selected macOS framework and Homebrew paths, and conventional Program Files layouts on Windows. The host controls these directories and its environment. A matching binary header does not authenticate a publisher. Do not use a compromised host. Arbitrary PATH folders, per-user Python installers, project interpreters, Microsoft Store aliases, shell scripts and most version-manager shims can produce UNKNOWN. Package managers are inspected through nearby package metadata where available. No npm, Corepack or pip launcher runs. Metadata cannot prove what a dynamic shim selects.
+
+## Files and bounds
+
+Project reads use [Go's rooted filesystem API](https://go.dev/blog/osroot), regular-file checks, link exclusions and identity checks. The selected scan root itself is resolved before traversal. The scanner skips child symlinks and junctions during discovery. The [discovery limits](DISCOVERY.md) apply. Configuration reads allow up to 1 MiB per file, 512 KiB per workflow and 16 MiB of project input per scan. A scan inspects up to 256 PATH entries and emits at most 4,096 findings plus the discovery summary. Workflow axes have a 128-entry limit. Truncation or unsupported data may leave checks unresolved.
+
+PATH resolution approximates conventional executable lookup. Windows follows up to 32 validated PATHEXT entries in order. An unset PATHEXT falls back to .com, .exe, .bat and .cmd. Uncertain launchers can leave a version unresolved. The scanner excludes explicit UNC and device-style paths. Mapped drives, redirected folders and network mounts may still involve filesystem traffic. It cannot guarantee a wall-clock deadline for a stalled filesystem. Command timeouts apply to version probes.
+
+RuntimeTriage skips reading .env when no required names are declared. A malformed assignment file cannot contribute partial values. A virtual environment check compares the layout and the VIRTUAL_ENV marker. A nonempty marker alone cannot prove that a command uses that interpreter.
+
+## Residual risks
+
+Use a stable checkout. Files may change between discovery and inspection. A privileged process capable of replacing trusted host installations can also change the chosen executable before launch. Native probes run as the invoking user, without a separate OS sandbox. No application-level scanner can establish host integrity. Use an isolated environment for hostile hosts or repositories being modified concurrently. Security concerns belong in the [private reporting process](../SECURITY.md).

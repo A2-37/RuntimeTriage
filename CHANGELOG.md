@@ -1,0 +1,18 @@
+# Changelog
+
+## 0.1.0-beta.1 — first beta
+
+- Adopted RuntimeTriage as the project name and `runtimetriage` as the executable.
+- Added CI001 reasons for unsupported workflows, scoped literal environment references and safe root version file comparisons.
+- Gated the manual artifact workflow on native Windows, Linux and macOS tests.
+
+- Added read-only scans for nested Python, JavaScript, TypeScript and mixed projects.
+- Added 21 stable diagnostics for discovery, configuration, PATH, runtimes, package managers, required variables and GitHub Actions.
+- Added text, JSON and Markdown output, offline rule explanations, status codes and color controls.
+- Added constrained native version probes, bounded configuration reads and redacted evidence.
+- Added regression fixtures, cross-platform CI and a six-target release builder with SHA-256 verification.
+- Audited all 21 rules and added scope labels, compact reports and linked package-manager evidence.
+- Corrected version grammars, Windows lookup order, interpreter aliases, virtual environment checks and intentional CI matrix handling.
+- Added configuration-only replay for 24 pinned public repositories, unsigned local provenance and optional hosted attestations.
+
+No public distribution has been made. See the [name review](docs/NAMING.md), [release notes](docs/RELEASE_NOTES.md) and [verification report](docs/VERIFICATION.md).

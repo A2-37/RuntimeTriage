@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Native test (${{ matrix.goos }}/${{ matrix.goarch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            goos: linux
+            goarch: amd64
+            runner_arch: X64
+          - runner: windows-2025
+            goos: windows
+            goarch: amd64
+            runner_arch: X64
+          - runner: macos-15
+            goos: darwin
+            goarch: arm64
+            runner_arch: ARM64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Verify native runner and Go target
+        shell: bash
+        env:
+          EXPECTED_GOOS: ${{ matrix.goos }}
+          EXPECTED_GOARCH: ${{ matrix.goarch }}
+          EXPECTED_RUNNER_ARCH: ${{ matrix.runner_arch }}
+        run: |
+          test "$RUNNER_ARCH" = "$EXPECTED_RUNNER_ARCH"
+          test "$(go env GOHOSTOS)" = "$EXPECTED_GOOS"
+          test "$(go env GOHOSTARCH)" = "$EXPECTED_GOARCH"
+          test "$(go env GOOS)" = "$EXPECTED_GOOS"
+          test "$(go env GOARCH)" = "$EXPECTED_GOARCH"
+          go version
+      - name: Check formatting
+        shell: bash
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            printf 'Run go fmt ./... for:\n%s\n' "$unformatted"
+            exit 1
+          fi
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+      - run: go test -count=1 -race ./...
+        env:
+          CGO_ENABLED: '1'
+      - name: Build and run the CLI on the native runner
+        shell: bash
+        env:
+          EXPECTED_TARGET: ${{ matrix.goos }}/${{ matrix.goarch }}
+        run: |
+          binary=./runtimetriage
+          if [ "$RUNNER_OS" = Windows ]; then
+            binary=./runtimetriage.exe
+          fi
+          go build -trimpath -o "$binary" ./cmd/runtimetriage
+          "$binary" version | grep -F "($EXPECTED_TARGET, "
+          "$binary" explain JS003
+          code=0
+          "$binary" scan --path testdata/conflicts --summary --no-color > "$RUNNER_TEMP/fixture.txt" || code=$?
+          test "$code" = 1
+          grep -q "ERROR  JS003" "$RUNNER_TEMP/fixture.txt"
