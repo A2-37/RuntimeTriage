@@ -1,4 +1,24 @@
-# A version conflict in 30 seconds
+# Reproduce the terminal recording
+
+[Watch or download the MP4](media/runtimetriage.mp4) · [GIF preview](media/runtimetriage.gif)
+
+The 30-second silent terminal recording shows the Windows AMD64 beta 1 CLI with Node 26.15.0. It captures real command output inside an isolated terminal renderer. The captions and exit indicators were added for readability. The final PASS indicator comes from the JSON report, because summary mode omits individual passing checks.
+
+In a new, empty scratch directory with Node 26 and RuntimeTriage on PATH, use PowerShell 7.
+
+```powershell
+Set-Content package.json '{"engines":{"node":">=24 <27"}}'
+Set-Content .nvmrc 18
+node --version
+runtimetriage scan --summary
+Set-Content .nvmrc 26
+runtimetriage scan --summary
+(runtimetriage scan --json | ConvertFrom-Json).findings | Where-Object id -eq 'JS003'
+```
+
+Before the change, the pin and engine range cannot agree. Afterward JS003 passes. Local version checks depend on the executable that can be verified on the host. Other host findings can still affect the exit status.
+
+## Separate CI matrix example
 
 From a trusted checkout, run `go build ./cmd/runtimetriage`. In PowerShell, use `.\runtimetriage.exe` in place of `./runtimetriage`.
 

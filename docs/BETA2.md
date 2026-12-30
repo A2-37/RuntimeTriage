@@ -1,34 +1,36 @@
-# RuntimeTriage 0.1.0-beta.2 candidate
+# RuntimeTriage 0.1.0-beta.2
 
-**Unreleased.** [Beta 1](https://github.com/CristianFPS101/RuntimeTriage/releases/tag/v0.1.0-beta.1) remains the published CLI. Its binaries, checksums and Git tag are unchanged.
+## A reusable check for Python, JavaScript and TypeScript projects
 
-## Release notes
+Beta 2 adds a [GitHub Action](ACTION.md) that downloads the CLI, verifies its checksum and GitHub build attestation, then scans one workspace directory. No separate RuntimeTriage installation or Go toolchain is required on the runner. The command-line diagnostic rules and exit codes remain compatible with [beta 1](https://github.com/CristianFPS101/RuntimeTriage/releases/tag/v0.1.0-beta.1).
 
-This candidate introduces a [reusable GitHub Action](ACTION.md) for comparing project requirements, local tools and GitHub Actions runtime declarations. Choose a project directory, collect counts and reports, and decide whether warnings or insufficient evidence should block a job. Start with `mode: report`. Optional uploads run before the configured policy is applied.
+```yaml
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: CristianFPS101/RuntimeTriage@0988dae1605e5d1821d486d7d3f6546ebddd9efb
+        with:
+          path: '.'
+          mode: report
+```
 
-The Action uses the signed beta 1 CLI. Each download must match a pinned SHA-256 and GitHub build attestation for the approved source and workflow. The beta 2 CLI keeps the existing rules, exit codes and supported configuration subset. This release does not add runtime or YAML syntax support.
+Add these jobs to a workflow with an appropriate trigger. The immutable Action pin defaults to the published beta 2 assets. Before publication, explicitly select `version: v0.1.0-beta.1` to test against the previous signed CLI.
 
-The [review workflow](REVIEW.md) covers reproducible fixtures, untrusted contributions and privacy. The [community board](https://github.com/CristianFPS101/RuntimeTriage/discussions) accepts troubleshooting questions and suggestions.
+- Start in report mode to review findings. Enforcement defaults to blocking confirmed errors. Configure `fail-on` to include warnings or unresolved results.
+- Get per-state counts, a job summary, JSON and Markdown from the same scan. Report artifact uploads are disabled by default.
+- Try the [three synthetic projects](../examples/action/README.md) to see a compatible Python pin, a conflicting Node matrix and an unresolved TypeScript workflow. These are internal test inputs.
+- Watch the [30-second diagnostic walkthrough](DEMO.md) or join [Discussions](https://github.com/CristianFPS101/RuntimeTriage/discussions/7).
 
-## Local evidence
+## Verification and limitations
 
-The Windows AMD64 candidate passed formatting, vet, standard Go tests, race detection and build. Total Go statement coverage was 89.0%, with 95.9% in the rules package. The Windows candidate reproduced JS003 and exit 1 on `testdata/conflicts`. Two local builds produced identical bytes for the six binaries, checksum file and build metadata. Verify the exact hosted release commit separately.
+The release process builds six executables twice and checks binary headers, Go metadata and SHA-256. A separate signing job verifies eight subjects against the same workflow and commit. Use [the verification instructions](RELEASE.md#verify-a-download) before running downloaded files. Keep the attestation bundle separate from the six binaries, `PROVENANCE.json` and `SHA256SUMS`.
 
-The Action’s Node suite passed on Windows AMD64, including a genuine CLI download, independent digest and attestation validation, malformed input, missing configuration, thresholds, a directory swap and command-shaped paths. The workflow files passed actionlint. The signed subject checks ran against all six beta 1 executables. Only the Windows AMD64 executable was run here.
+Native checks target Linux AMD64, Windows AMD64 and macOS ARM64. Linux ARM64, Windows ARM64 and macOS AMD64 receive cross-build checks only. Native CI tests before the tag exists exercise the signed beta 1 CLI in the composite and run the new CLI directly. The postpublication matrix requires the beta 2 downloads and default Action input.
 
-## Publication checklist
-
-- [ ] Obtain approval for the source push. Verify the remote commit, author privacy and changed files. Run the native Linux x64, Windows x64 and macOS ARM64 jobs on that exact commit. Check the composite’s outputs, intentional policy failure, summary and artifact contents.
-- [ ] On the reviewed commit, run [Prepare beta artifacts](../.github/workflows/release.yml) with public attestations disabled for the dry run. Inspect six headers, the seven checksum entries, both builds and `PROVENANCE.json`. Compare with the local candidate using the same toolchain.
-- [ ] After release approval, confirm the default branch SHA, then authorize the workflow’s public attestation step. Verify all eight subjects against that SHA, source ref and hosted workflow. Keep signed evidence and checksum verification results.
-- [ ] Obtain explicit approval for tag `v0.1.0-beta.2` and the GitHub prerelease. Confirm the tag does not exist. Tag the exact verified commit and attach only the verified files. Preserve beta 1.
-- [ ] Check all public downloads, attestations and a clean installation. Update default download links and examples only when they resolve. Smoke-test the published Action from a separate checkout. Keep distribution submissions, announcements and media publication separately approved.
-
-## Marketplace checklist
-
-Publishing a release and listing an Action are separate decisions. Review [GitHub’s requirements](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace) immediately before submission.
-
-- [ ] Confirm a public repository, one root `action.yml`, MIT license, clear description, category, support links and valid branding. Confirm the name is available and complies with account, category and reserved-name rules.
-- [ ] Verify immutable third-party Action pins, fine-grained permissions, trusted runner requirements, privacy notes, examples and all supported native checks. Review compiled artifacts and bundle origin.
-- [ ] Confirm eligibility, repository permissions and any terms with the owner. Get separate approval for Marketplace listing and any agreement. Do not claim a verified creator badge.
-- [ ] Preview the listing and release link. Confirm an external workflow can use the reviewed SHA. Check the listing after authorized publication. Keep older pins resolvable.
+The Action requires Git, Node.js, GitHub CLI and network access. The scan itself stays local. An unsupported expression or unverified launcher can produce `UNKNOWN`. A successful report-mode job does not establish compatibility. RuntimeTriage does not run project scripts or change configuration. Review reports before sharing.

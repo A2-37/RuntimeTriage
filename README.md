@@ -2,7 +2,11 @@
 
 **Find the version mismatch behind a failing CI job.** Compare Python and Node.js requirements with the tools on PATH, package managers, environment declarations and GitHub Actions. The CLI runs locally, reads configuration and never runs repository scripts. Incomplete evidence stays `UNKNOWN`.
 
-**[Download v0.1.0-beta.1](https://github.com/CristianFPS101/RuntimeTriage/releases/tag/v0.1.0-beta.1)** · [Install](#quick-install) · [First issues](https://github.com/CristianFPS101/RuntimeTriage/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contribute](CONTRIBUTING.md)
+**[Download v0.1.0-beta.2](https://github.com/CristianFPS101/RuntimeTriage/releases/tag/v0.1.0-beta.2)** · [Install](#quick-install) · [GitHub Action](#add-a-github-actions-step) · [Discussions](https://github.com/CristianFPS101/RuntimeTriage/discussions) · [First issues](https://github.com/CristianFPS101/RuntimeTriage/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contribute](CONTRIBUTING.md)
+
+[![A Node 18 pin conflicts with the required Node 24–26 range. Correcting the pin clears JS002 and JS003.](docs/media/runtimetriage.gif)](https://github.com/CristianFPS101/RuntimeTriage/raw/refs/heads/main/docs/media/runtimetriage.mp4)
+
+[Download the 30-second MP4](https://github.com/CristianFPS101/RuntimeTriage/raw/refs/heads/main/docs/media/runtimetriage.mp4) · [Reproduce the scan](docs/DEMO.md). The recording uses beta 1. The version checks shown here are unchanged in beta 2.
 
 ## Why does only Node 18 fail?
 
@@ -35,31 +39,31 @@ If Node 18 is still supported, review the declared range. Otherwise, align the p
 **With Go 1.25 or newer**, install the pinned beta. Put `GOBIN` (by default `GOPATH/bin`) on PATH.
 
 ```sh
-go install github.com/CristianFPS101/RuntimeTriage/cmd/runtimetriage@v0.1.0-beta.1
+go install github.com/CristianFPS101/RuntimeTriage/cmd/runtimetriage@v0.1.0-beta.2
 runtimetriage version
 runtimetriage scan --summary
 ```
 
 **Without Go**, choose the standalone binary for your OS and CPU.
 
-Download the binary and [SHA256SUMS](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/SHA256SUMS). [Verify the checksum and GitHub attestation](docs/RELEASE.md#verify-a-download) before running it. Rename the binary to `runtimetriage` or `runtimetriage.exe`. On Linux and macOS, run `chmod +x runtimetriage`.
+Download the binary and [SHA256SUMS](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.2/SHA256SUMS). [Verify the checksum and GitHub attestation](docs/RELEASE.md#verify-a-download) before running it. Rename the binary to `runtimetriage` or `runtimetriage.exe`. On Linux and macOS, run `chmod +x runtimetriage`.
 
 From the download directory, run `./runtimetriage scan --path /path/to/project --summary`. In PowerShell, use `.\runtimetriage.exe scan --path . --summary` and change `.` to the project directory.
 
 | Download platform | Native source tests and CLI smoke test | Additional cross-compiled target |
 | --- | --- | --- |
-| Windows | [AMD64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_windows_amd64.exe) | [ARM64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_windows_arm64.exe) |
-| Linux | [AMD64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_linux_amd64) | [ARM64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_linux_arm64) |
-| macOS (`darwin`) | [ARM64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_darwin_arm64) | [AMD64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.1/runtimetriage_0.1.0-beta.1_darwin_amd64) |
+| Windows | [AMD64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.2/runtimetriage_0.1.0-beta.2_windows_amd64.exe) | [ARM64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.2/runtimetriage_0.1.0-beta.2_windows_arm64.exe) |
+| Linux | [AMD64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.2/runtimetriage_0.1.0-beta.2_linux_amd64) | [ARM64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.2/runtimetriage_0.1.0-beta.2_linux_arm64) |
+| macOS (`darwin`) | [ARM64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.2/runtimetriage_0.1.0-beta.2_darwin_arm64) | [AMD64](https://github.com/CristianFPS101/RuntimeTriage/releases/download/v0.1.0-beta.2/runtimetriage_0.1.0-beta.2_darwin_amd64) |
 
-The [beta workflow](https://github.com/CristianFPS101/RuntimeTriage/actions/runs/52676035146) passed on all three native hosts. A Linux job built all six download files. The published Windows AMD64 executable was also tested directly. See the [verification report](docs/VERIFICATION.md) for the difference between source tests and binary checks.
+The release workflow runs native source checks on Linux AMD64, Windows AMD64 and macOS ARM64. A separate Linux job cross-compiles the six downloadable binaries. See [release verification](docs/RELEASE.md) and the [beta 1 verification report](docs/VERIFICATION.md).
 
 ## Build from source
 
 Use Go 1.25 or later. There are no third-party Go modules. The [release build](docs/RELEASE.md) uses Go 1.27.5.
 
 ```sh
-git clone --branch v0.1.0-beta.1 --depth 1 https://github.com/CristianFPS101/RuntimeTriage.git
+git clone --branch v0.1.0-beta.2 --depth 1 https://github.com/CristianFPS101/RuntimeTriage.git
 cd RuntimeTriage
 go build ./cmd/runtimetriage
 ./runtimetriage version
@@ -90,23 +94,20 @@ Choose at most one structured format. Redirect stdout to a file outside the proj
 
 ## Add a GitHub Actions step
 
-The [beta 2 Action guide](docs/ACTION.md) covers the candidate integration, report-only checks, failure thresholds and optional report uploads. The Action pins the signed beta 1 CLI. The published beta 1 tag itself contains only the CLI. Use the step below with the current public release.
-
-In an existing Linux job with the project checked out and Go 1.25 or newer on PATH, add this step after setting up the runtimes you want to check.
+In an existing GitHub-hosted job, check out your project and configure its runtimes first. Give the job `contents: read`. The Action downloads and verifies the released CLI. No manual RuntimeTriage installation or Go setup is needed.
 
 ```yaml
-- name: Check project requirements
-  shell: bash
-  env:
-    GOTOOLCHAIN: local
-    GOWORK: 'off'
-    GOBIN: ${{ runner.temp }}/runtimetriage-bin
-  run: |
-    go install github.com/CristianFPS101/RuntimeTriage/cmd/runtimetriage@v0.1.0-beta.1
-    "$GOBIN/runtimetriage" scan --summary --no-color
+steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      persist-credentials: false
+  - uses: CristianFPS101/RuntimeTriage@0988dae1605e5d1821d486d7d3f6546ebddd9efb
+    with:
+      path: '.'
+      fail-on: error
 ```
 
-Installation downloads the pinned Go module. The scan runs offline and uses the runner's tools. A confirmed error or invocation failure fails the step. Review host-specific requirements before making this check mandatory.
+By default, a confirmed error fails the job. To review results first, set `mode: report`. UNKNOWN means the scanner lacks sufficient evidence. Download or verification failures always stop the step. [Inputs, outputs and full workflows](docs/ACTION.md) · [Python, JavaScript and TypeScript examples](examples/action/README.md)
 
 ## What it checks
 
@@ -148,7 +149,7 @@ Pick a small [documentation or testing issue](docs/ISSUES.md#first-contributions
 
 ## Project
 
-- [Beta 2 candidate notes](docs/BETA2.md) and [review workflow](docs/REVIEW.md)
+- [Beta 2 release notes](docs/BETA2.md) and [review workflow](docs/REVIEW.md) and [welcome thread](https://github.com/CristianFPS101/RuntimeTriage/discussions/7)
 
 - [Technical specification](docs/ARCHITECTURE.md) and [implementation checklist](docs/IMPLEMENTATION.md)
 - [Verification report](docs/VERIFICATION.md), [release instructions](docs/RELEASE.md) and [comparison with other tools](docs/RESEARCH.md)
