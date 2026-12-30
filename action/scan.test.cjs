@@ -165,6 +165,8 @@ test('real signed CLI, reports, injection safety and failure policy', {
   const swapped = path.join(root,'moved');
   await assert.rejects(run(env,async (item,f) => {
     await get(item,f);
+    // Swap once during the binary download. Beta 2 also fetches an attestation.
+    if (!item.hash) return;
     fs.renameSync(project,swapped);
     fs.symlinkSync(swapped,project,'junction');
   }), /workspace-relative/);
