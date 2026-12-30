@@ -44,6 +44,8 @@ jobs:
       - name: Verify checksums independently
         working-directory: dist
         run: sha256sum -c SHA256SUMS
+      - name: Match all six release targets to the Action pins
+        run: node action/check-release.cjs dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runtimetriage-release
@@ -86,5 +88,12 @@ jobs:
             gh attestation verify "$file" --bundle "$BUNDLE" \
               --repo "$GITHUB_REPOSITORY" --deny-self-hosted-runners \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
-              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA"
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" --signer-digest "$GITHUB_SHA"
           done
+          cp "$BUNDLE" attestation.jsonl
+      - name: Keep the verified public bundle with the release evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtimetriage-attestation
+          path: attestation.jsonl
+          if-no-files-found: error

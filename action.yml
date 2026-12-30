@@ -9,8 +9,8 @@ inputs:
     description: Existing directory relative to the workspace
     default: '.'
   version:
-    description: Reviewed CLI release, currently v0.1.0-beta.1 only
-    default: 'v0.1.0-beta.1'
+    description: Reviewed CLI release, v0.1.0-beta.2 or v0.1.0-beta.1
+    default: 'v0.1.0-beta.2'
   fail-on:
     description: Cumulative threshold, error, warning, unknown or never
     default: 'error'

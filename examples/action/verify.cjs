@@ -18,6 +18,7 @@ for (const { directory, type, rules } of fixtures) {
     assert.equal(process.env.PROJECTS, '1');
     assert.equal(process.env.BLOCKED, 'false');
     const live = JSON.parse(require('node:fs').readFileSync(process.env.REPORT, 'utf8'));
+    assert.equal('v' + live.version, process.env.EXPECTED_CLI);
     check(live, directory, type, rules);
   }
   const fixture = path.join(__dirname, directory);

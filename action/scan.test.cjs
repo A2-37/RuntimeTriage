@@ -4,7 +4,30 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const {asset, checkedPath, options, counts, blocks, verify, run, version} = require('./scan.cjs');
+const {asset, checkedPath, options, counts, blocks, verify, run, version, tagCommit} = require('./scan.cjs');
+
+test('beta 2 is the default and each CLI pin has its own digest', () => {
+  assert.equal(version, '0.1.0-beta.2');
+  assert.equal(options({}).version,version);
+  assert.equal(options({RT_VERSION:'v0.1.0-beta.1'}).version,'0.1.0-beta.1');
+  for (const os of ['win32','linux','darwin']) for (const arch of ['X64','ARM64']) {
+    const current = asset(os,arch);
+    const previous = asset(os,arch,'0.1.0-beta.1');
+    assert.notEqual(current.hash,previous.hash);
+    assert.ok(current.name.includes(version));
+    assert.ok(previous.name.includes('0.1.0-beta.1'));
+  }
+});
+
+test('resolve only an exact public tag, preferring the peeled commit', () => {
+  const ref = 'refs/tags/v0.1.0-beta.2';
+  const sha = 'a'.repeat(40), tag = 'b'.repeat(40);
+  assert.equal(tagCommit(sha+'\t'+ref+'\n',ref),sha);
+  assert.equal(tagCommit(tag+'\t'+ref+'\n'+sha+'\t'+ref+'^{}\n',ref),sha);
+  for (const data of ['', 'bad\t'+ref, sha+'\t'+ref+'0', tag+'\t'+ref+'\n'+sha+'\t'+ref]) {
+    assert.throws(()=>tagCommit(data,ref));
+  }
+});
 
 function temp(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rt-test-'));
@@ -33,7 +56,7 @@ test('whitelists all controls and pins the CLI independently of the Action', () 
   assert.equal(options({}).threshold, 'error');
   assert.equal(options({}).upload, false);
   for (const env of [{RT_MODE:'silent'}, {RT_FAIL_ON:'ERROR'}, {RT_UPLOAD:'yes'},
-    {RT_VERSION:'main'}, {RT_VERSION:'v0.1.0-beta.2'}, {RT_MODE:'enforce\nx=1'},
+    {RT_VERSION:'main'}, {RT_VERSION:'v0.1.0-beta.3'}, {RT_MODE:'enforce\nx=1'},
     {RT_FAIL_ON:'$(echo error)'}, {RT_VERSION:'${{ secrets.GITHUB_TOKEN }}'}]) {
     assert.throws(() => options(env));
   }
@@ -92,17 +115,19 @@ test('real signed CLI, reports, injection safety and failure policy', {
   const project = path.join(workspace,'test Ω $() & echo PRIVATE_MARKER');
   fs.mkdirSync(project, {recursive:true});
   const env = {GITHUB_WORKSPACE:workspace, RUNNER_TEMP:root, RT_PATH:path.basename(project),
+    RT_VERSION:process.env.RT_TEST_VERSION || 'v0.1.0-beta.1',
     GITHUB_OUTPUT:path.join(root,'outputs'), GITHUB_STEP_SUMMARY:path.join(root,'summary'),
     RUNNER_ARCH:process.arch === 'x64' ? 'X64' : 'ARM64'};
   const cli = process.env.RT_TEST_BINARY;
-  let cached;
+  const cached = new Map();
   const get = async (item, target) => {
-    if (cli) return fs.copyFileSync(cli, target);
-    if (!cached) {
-      cached = path.join(root,'binary');
-      await require('./scan.cjs').download(item, cached);
+    if (cli && item.hash) return fs.copyFileSync(cli, target);
+    if (!cached.has(item.name)) {
+      const local = path.join(root,item.name);
+      await require('./scan.cjs').download(item, local);
+      cached.set(item.name,local);
     }
-    fs.copyFileSync(cached,target);
+    fs.copyFileSync(cached.get(item.name),target);
   };
   const check = async extra => {
     fs.writeFileSync(env.GITHUB_OUTPUT,'');
@@ -146,5 +171,7 @@ test('real signed CLI, reports, injection safety and failure policy', {
   fs.unlinkSync(project);
   fs.renameSync(swapped,project);
   await assert.rejects(run(env,async (_,f)=>fs.writeFileSync(f,'invalid')), /checksum/i);
-  assert.throws(()=>verify(cli || cached,asset(process.platform,env.RUNNER_ARCH),path.join(root,'missing.jsonl')),/attestation/i);
+  const item = asset(process.platform,env.RUNNER_ARCH,env.RT_VERSION.slice(1));
+  assert.throws(()=>verify(cli || cached.get(item.name),item,
+    path.join(root,'missing.jsonl'),'0'.repeat(40)),/attestation/i);
 });

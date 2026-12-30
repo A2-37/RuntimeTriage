@@ -1,6 +1,6 @@
 'use strict';
 
-// Only the signed beta.1 CLI is supported. See docs/ACTION.md for the update procedure.
+// The digest set is part of the reviewed Action. Never trust a hash from the download server.
 const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
@@ -9,9 +9,18 @@ const {Readable, Transform} = require('node:stream');
 const {pipeline} = require('node:stream/promises');
 
 const repo = 'CristianFPS101/RuntimeTriage';
-const version = '0.1.0-beta.1';
-const source = 'cbd01b2bd6ef3da08796e57e460fd0bf2dc13759';
-const hashes = new Map([
+const version = '0.1.0-beta.2';
+const previous = '0.1.0-beta.1';
+const previousSource = 'cbd01b2bd6ef3da08796e57e460fd0bf2dc13759';
+const currentHashes = new Map([
+  ['darwin_amd64', '4397f0f709147add84eb1e60d52d3b11cd3dce21f9e6184d684e185ce87dfd0d'],
+  ['darwin_arm64', '514d2c6e7afddcb259e670aa0013ab004083edd87d7c5daddaa5566c66f8ddf8'],
+  ['linux_amd64', '9df5129e2da1ab67feab1c7f1164f78ac5f4cf1be305fbbd9a1ea629a6c292a6'],
+  ['linux_arm64', '96688412f43d8c49e664652945bc15f81c89afc39a599ad0f8e7f403196a5b15'],
+  ['windows_amd64', '30eb6f6e55fa49ce259984ff8e4573341b5f343ff03dd90a41e84f6344070508'],
+  ['windows_arm64', '36c31d43cc94923ab30386b58937de44c11c7292b1bc5b1f9f97a01ad6f3ac80'],
+]);
+const previousHashes = new Map([
   ['darwin_amd64', 'b542297745b6f672255908a44d1f02c40f55e3b4d977203542454e4725650a8a'],
   ['darwin_arm64', 'b8d269ba0a6a271a2bcb2a4e8f96cd34145e0b664881d6a691f2226f3f121b6d'],
   ['linux_amd64', '33bb6ef790f2771c4c37c98d4f6ba8dd9ecf2274203f54e4d11f521ad626d8e9'],
@@ -22,13 +31,15 @@ const hashes = new Map([
 
 class ActionError extends Error {}
 
-function asset(platform, arch) {
+function asset(platform, arch, pin = version) {
+  if (![version,previous].includes(pin)) throw new ActionError('Unsupported CLI release.');
+  const hashes = pin === version ? currentHashes : previousHashes;
   const os = platform === 'win32' ? 'windows' : platform;
   const cpu = arch === 'X64' ? 'amd64' : arch === 'ARM64' ? 'arm64' : '';
   const target = os + '_' + cpu;
   if (!hashes.has(target)) throw new ActionError('Unsupported runner OS or architecture.');
-  const name = 'runtimetriage_' + version + '_' + target + (os === 'windows' ? '.exe' : '');
-  return {name, hash:hashes.get(target)};
+  const name = 'runtimetriage_' + pin + '_' + target + (os === 'windows' ? '.exe' : '');
+  return {name, hash:hashes.get(target), version:pin};
 }
 
 function options(env) {
@@ -37,8 +48,8 @@ function options(env) {
     if (!allowed.includes(value)) throw new ActionError('Invalid ' + key + '. Allowed values are ' + allowed.join(', ') + '.');
     return value;
   }
-  pick('RT_VERSION', ['v' + version]);
   return {
+    version: pick('RT_VERSION', ['v' + version, 'v' + previous]).slice(1),
     mode: pick('RT_MODE', ['enforce','report']),
     threshold: pick('RT_FAIL_ON', ['error','warning','unknown','never']),
     upload: pick('RT_UPLOAD', ['false','true']) === 'true',
@@ -62,8 +73,8 @@ function checkedPath(workspace, input) {
 }
 
 async function download(item, file, request = fetch) {
-  const limit = 32 * 1024 * 1024;
-  let url = 'https://github.com/' + repo + '/releases/download/v' + version + '/' + item.name;
+  const limit = item.name === 'attestation.jsonl' ? 256 * 1024 : 32 * 1024 * 1024;
+  let url = 'https://github.com/' + repo + '/releases/download/v' + item.version + '/' + item.name;
   const policy = {redirect:'manual', signal:AbortSignal.timeout(90000)};
   try {
     let response = await request(url, policy);
@@ -90,12 +101,47 @@ async function download(item, file, request = fetch) {
   }
 }
 
-function verify(file, item, bundle = path.join(__dirname,'beta1.jsonl')) {
+function tagCommit(output, ref) {
+  const refs = new Map();
+  for (const line of output.trim().split(/\r?\n/)) {
+    const [sha,name,...rest] = line.split('\t');
+    if (rest.length || !/^[a-f0-9]{40}$/.test(sha) || ![ref,ref+'^{}'].includes(name) || refs.has(name)) {
+      throw new ActionError('Invalid release tag response.');
+    }
+    refs.set(name,sha);
+  }
+  if (!refs.has(ref)) throw new ActionError('Release tag missing.');
+  return refs.get(ref+'^{}') || refs.get(ref);
+}
+
+// A commit cannot contain its own SHA. Resolve the public release tag independently
+// and require both the attested source and signer to match it, in addition to pinned bytes.
+function releaseCommit(dir, pin = version) {
+  const ref = 'refs/tags/v' + pin;
+  try {
+    const stdout = execFileSync('git', ['-c','credential.helper=','ls-remote','--exit-code',
+      'https://github.com/'+repo+'.git', ref, ref+'^{}'], {
+      cwd:dir, encoding:'utf8', timeout:30000, maxBuffer:8192, windowsHide:true,
+      stdio:['ignore','pipe','pipe'], env:{...process.env, GIT_TERMINAL_PROMPT:'0',
+        GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:process.platform === 'win32' ? 'NUL' : '/dev/null',
+        GIT_CONFIG_COUNT:'0', GIT_DIR:undefined, GIT_WORK_TREE:undefined, GIT_ASKPASS:''},
+    });
+    return tagCommit(stdout,ref);
+  } catch {
+    throw new ActionError('Cannot verify the public RuntimeTriage release tag with Git.');
+  }
+}
+
+function checkHash(file, item) {
   if (createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== item.hash) {
     throw new ActionError('RuntimeTriage checksum mismatch. Refusing to run.');
   }
+}
+
+function verify(file, item, bundle, source) {
+  checkHash(file,item);
   try {
-    // This signed bundle covers all six binaries. Never obtain verification policy from the scanned project.
+    // Only a signed statement for this workflow, commit and exact binary is accepted.
     execFileSync('gh', ['attestation','verify',file,'--bundle',bundle,'--repo',repo,
       '--signer-workflow',repo+'/.github/workflows/release.yml','--source-digest',source,
       '--signer-digest',source,'--source-ref','refs/heads/main','--deny-self-hosted-runners'],
@@ -107,8 +153,8 @@ function verify(file, item, bundle = path.join(__dirname,'beta1.jsonl')) {
 }
 
 const states = ['ERROR','WARNING','UNKNOWN','PASS','SKIPPED'];
-function counts(report) {
-  if (report.version !== version || !Number.isSafeInteger(report.projects) || report.projects < 0 ||
+function counts(report, pin = version) {
+  if (report.version !== pin || !Number.isSafeInteger(report.projects) || report.projects < 0 ||
       !Array.isArray(report.findings) || !report.findings.length) throw new ActionError('Invalid report.');
   const totals = {ERROR:0, WARNING:0, UNKNOWN:0, PASS:0, SKIPPED:0};
   for (const {state,id} of report.findings) {
@@ -129,7 +175,7 @@ function blocks(totals, {mode, threshold}) {
 
 function render(report, totals, blocked) {
   const header = [
-    '## RuntimeTriage ' + version,
+    '## RuntimeTriage ' + report.version,
     '',
     'Projects detected: ' + report.projects + '. Policy result: ' + (blocked ? 'blocked' : 'allowed') + '.',
     '',
@@ -152,7 +198,7 @@ function render(report, totals, blocked) {
   return {summary, markdown:summary + '\n' + details.join('\n')};
 }
 
-function scan(file, project) {
+function scan(file, project, pin) {
   const r = spawnSync(file, ['scan','--json','--path',project], {
     cwd:path.dirname(file), encoding:'utf8', maxBuffer:32*1024*1024,
     windowsHide:true, timeout:120000, stdio:['ignore','pipe','pipe'],
@@ -160,7 +206,7 @@ function scan(file, project) {
   if (r.error || ![0,1].includes(r.status)) throw new ActionError('Scan failed. Check directory access and scan limits.');
   let report;
   try { report = JSON.parse(r.stdout); } catch { throw new ActionError('Malformed CLI report.'); }
-  const totals = counts(report);
+  const totals = counts(report,pin);
   if ((r.status === 1) !== (totals.ERROR > 0)) throw new ActionError('CLI result disagrees with error count.');
   return {report,totals};
 }
@@ -168,20 +214,31 @@ function scan(file, project) {
 async function run(env, get = download) {
   const opts = options(env);
   const project = checkedPath(env.GITHUB_WORKSPACE, env.RT_PATH ?? '.');
-  const item = asset(process.platform, env.RUNNER_ARCH);
+  const item = asset(process.platform, env.RUNNER_ARCH, opts.version);
   const dir = fs.mkdtempSync(path.join(env.RUNNER_TEMP,'runtimetriage-'));
   if (/[\r\n*?[\]{}]/.test(dir)) throw new ActionError('Unsafe runner temporary directory.');
   const file = path.join(dir,item.name);
   let result;
   try {
     await get(item,file);
-    verify(file,item);
+    if (item.version === previous) {
+      verify(file,item,path.join(__dirname,'beta1.jsonl'),previousSource);
+    } else {
+      checkHash(file,item);
+      const bundle = path.join(dir,'attestation.jsonl');
+      try {
+        await get({version, name:'attestation.jsonl'},bundle);
+        verify(file,item,bundle,releaseCommit(dir));
+      } finally {
+        fs.rmSync(bundle,{force:true});
+      }
+    }
     fs.chmodSync(file,0o700);
     // The download and verification can take minutes. Check again before scanning.
     if (checkedPath(env.GITHUB_WORKSPACE, env.RT_PATH ?? '.') !== project) {
       throw new ActionError('Project directory changed during setup.');
     }
-    result = scan(file,project);
+    result = scan(file,project,item.version);
   } finally {
     fs.rmSync(file,{force:true});
   }
@@ -209,4 +266,4 @@ async function main() {
   }
 }
 
-module.exports = {main, run, options, asset, download, verify, checkedPath, counts, blocks, version};
+module.exports = {main, run, options, asset, download, verify, checkedPath, counts, blocks, version, tagCommit, releaseCommit};

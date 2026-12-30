@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      require_published:
+        description: 'Require the published beta 2 release and exercise the default Action pin'
+        type: boolean
+        default: false
   workflow_call:
 
 permissions:
@@ -28,7 +33,7 @@ jobs:
             goos: windows
             goarch: amd64
             runner_arch: X64
-          - runner: macos-15
+          - runner: macos-26
             fixture: typescript
             goos: darwin
             goarch: arm64
@@ -84,9 +89,28 @@ jobs:
           "$binary" scan --path testdata/conflicts --summary --no-color > "$RUNNER_TEMP/fixture.txt" || code=$?
           test "$code" = 1
           grep -q "ERROR  JS003" "$RUNNER_TEMP/fixture.txt"
+      - name: Choose the public CLI for integration checks
+        id: pin
+        shell: bash
+        env:
+          REQUIRE_RELEASE: ${{ inputs.require_published }}
+        run: |
+          set -euo pipefail
+          code=0
+          git ls-remote --exit-code --refs https://github.com/CristianFPS101/RuntimeTriage.git refs/tags/v0.1.0-beta.2 >/dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            echo 'version=v0.1.0-beta.2' >> "$GITHUB_OUTPUT"
+          elif [ "$code" = 2 ] && [ "$REQUIRE_RELEASE" != true ]; then
+            echo 'Prepublication test using the signed beta 1 CLI'
+            echo 'version=v0.1.0-beta.1' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Cannot verify the required release tag'
+            exit 1
+          fi
       - name: Test runner inputs, verification and signed CLI integration
         env:
           RT_TEST_LIVE: '1'
+          RT_TEST_VERSION: ${{ steps.pin.outputs.version }}
         run: node --test action/scan.test.cjs
       - name: Prepare a literal path containing spaces, Unicode and shell syntax
         shell: node "{0}"
@@ -109,6 +133,7 @@ jobs:
         uses: ./
         with:
           path: 'test Ω $(echo literal) & fixture'
+          version: ${{ steps.pin.outputs.version }}
           mode: enforce
           upload-artifact: 'true'
       - name: Verify Action outputs and uploaded reports
@@ -136,6 +161,7 @@ jobs:
         id: example
         with:
           path: examples/action/${{ matrix.fixture }}
+          version: ${{ steps.pin.outputs.version }}
           mode: report
       - name: Check example outputs and all standalone CLI fixtures
         shell: node "{0}"
@@ -144,7 +170,24 @@ jobs:
           REPORT: ${{ steps.example.outputs.json-path }}
           BLOCKED: ${{ steps.example.outputs.blocked }}
           PROJECTS: ${{ steps.example.outputs.projects }}
+          EXPECTED_CLI: ${{ steps.pin.outputs.version }}
         run: |
           const path = require('node:path')
           process.env.RT_TEST_BINARY = path.resolve(process.platform === 'win32' ? 'runtimetriage.exe' : 'runtimetriage')
           require(path.resolve('examples/action/verify.cjs'))
+      - name: Check the default Action pin with no CLI install
+        if: inputs.require_published
+        id: published
+        uses: ./
+        with:
+          path: examples/action/${{ matrix.fixture }}
+          mode: report
+      - name: Confirm the default published binary and report
+        if: inputs.require_published
+        shell: node "{0}"
+        env:
+          REPORT: ${{ steps.published.outputs.json-path }}
+          EXPECTED_CLI: ${{ steps.pin.outputs.version }}
+        run: |
+          const report = JSON.parse(require('node:fs').readFileSync(process.env.REPORT, 'utf8'))
+          require('node:assert/strict').equal('v' + report.version, process.env.EXPECTED_CLI)
