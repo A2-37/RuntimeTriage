@@ -1,5 +1,7 @@
 # RuntimeTriage 0.1.0-beta.1 release notes
 
+These notes describe the published first beta. See the separate [beta 2 candidate notes](BETA2.md) for the unreleased GitHub Action.
+
 First public beta. The release tag is `v0.1.0-beta.1`. The executable is `runtimetriage`. The Go module path is `github.com/CristianFPS101/RuntimeTriage`.
 
 ## What you can use

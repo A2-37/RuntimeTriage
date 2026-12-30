@@ -90,6 +90,8 @@ Choose at most one structured format. Redirect stdout to a file outside the proj
 
 ## Add a GitHub Actions step
 
+The [beta 2 Action guide](docs/ACTION.md) covers the candidate integration, report-only checks, failure thresholds and optional report uploads. The Action pins the signed beta 1 CLI. The published beta 1 tag itself contains only the CLI. Use the step below with the current public release.
+
 In an existing Linux job with the project checked out and Go 1.25 or newer on PATH, add this step after setting up the runtimes you want to check.
 
 ```yaml
@@ -140,9 +142,13 @@ The parser supports a subset of TOML, dotenv, version expressions and GitHub Act
 
 ## Make a first contribution
 
+Ask a [troubleshooting question](https://github.com/CristianFPS101/RuntimeTriage/discussions/categories/questions-and-troubleshooting), [suggest a feature](https://github.com/CristianFPS101/RuntimeTriage/discussions/categories/feature-requests) or [share a workflow](https://github.com/CristianFPS101/RuntimeTriage/discussions/categories/showcase-and-feedback). Use synthetic examples and leave out environment values.
+
 Pick a small [documentation or testing issue](docs/ISSUES.md#first-contributions). For example, [show how to keep a JSON report when a scan fails](https://github.com/CristianFPS101/RuntimeTriage/issues/4) or [test environment key casing across platforms](https://github.com/CristianFPS101/RuntimeTriage/issues/3). Check the live thread before starting. Use synthetic data and follow the [contributing guide](CONTRIBUTING.md).
 
 ## Project
+
+- [Beta 2 candidate notes](docs/BETA2.md) and [review workflow](docs/REVIEW.md)
 
 - [Technical specification](docs/ARCHITECTURE.md) and [implementation checklist](docs/IMPLEMENTATION.md)
 - [Verification report](docs/VERIFICATION.md), [release instructions](docs/RELEASE.md) and [comparison with other tools](docs/RESEARCH.md)

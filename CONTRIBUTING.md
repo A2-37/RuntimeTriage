@@ -10,6 +10,8 @@ Start with a targeted test in the package that owns the behavior. Use `internal/
 
 ## Run local checks
 
+For Action changes, run `node --test action/scan.test.cjs` and follow the [signed CLI integration instructions](docs/ACTION.md#recheck-or-update-the-pin). State whether the live integration test ran. See [how maintainers review a contribution](docs/REVIEW.md).
+
 Use the Go version specified in `go.mod` or a newer compatible toolchain. From the repository root, run these commands.
 
 ```shell

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.2 — unreleased
+
+- Added a composite GitHub Action with a signed beta 1 CLI pin, architecture selection, per-state counts, policy thresholds and opt-in report uploads.
+- Added a native CI exercise for report artifacts and a deliberate diagnostic failure. Added regression coverage for directory changes during verification.
+- Documented contributor review, troubleshooting channels and the [candidate release checklist](docs/BETA2.md).
+
 ## 0.1.0-beta.1 — first beta
 
 - Adopted RuntimeTriage as the project name and `runtimetriage` as the executable.

@@ -1,5 +1,7 @@
 # Preparing a release
 
+The current source defaults to `0.1.0-beta.2`. See the [candidate release checklist](BETA2.md). Use a fresh output directory for each build. The download examples below refer to published beta 1.
+
 The first beta uses Git tag `v0.1.0-beta.1` and binary version `0.1.0-beta.1`. From the repository root, use Go 1.27.5 to reproduce the release workflow. Build from the same source revision and use the same version for both commands.
 
 ## Native checks and cross-compilation
