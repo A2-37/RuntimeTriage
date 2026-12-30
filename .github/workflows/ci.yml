@@ -97,8 +97,12 @@ jobs:
           const path = require('node:path')
           const { GITHUB_WORKSPACE, FIXTURE_DIR } = process.env
           const dir = path.join(GITHUB_WORKSPACE, FIXTURE_DIR)
-          fs.cpSync(path.join(GITHUB_WORKSPACE, 'testdata', 'conflicts'), dir, {recursive:true})
-          require('node:assert/strict').ok(fs.existsSync(path.join(dir, '.nvmrc')))
+          fs.mkdirSync(dir)
+          for (const name of ['.nvmrc', 'package.json']) {
+            const input = fs.readFileSync(path.join(GITHUB_WORKSPACE, 'testdata', 'conflicts', name))
+            fs.writeFileSync(path.join(dir, name), input, {flag:'wx'})
+            require('node:assert/strict').deepEqual(fs.readFileSync(path.join(dir, name)), input)
+          }
       - name: Exercise the local Action against a deliberate conflict
         id: diagnostic
         continue-on-error: true
