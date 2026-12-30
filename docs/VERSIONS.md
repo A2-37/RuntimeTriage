@@ -16,6 +16,30 @@ For example, `^20.19.0 || >=22.12.0 <23` permits a 20.x release at or above
 
 See [node-semver range grammar](https://github.com/npm/node-semver#range-grammar).
 
+### A moving alias and a numeric pin
+
+`JS002` compares the selected Node.js version with each declaration. These two `.nvmrc` files give different results on a computer with Node.js 20.19.0:
+
+| `.nvmrc` | State | Evidence |
+|---|---|---|
+| `lts/*` | `UNKNOWN` | `Unsupported node version declaration` |
+| `20` | `PASS` | `node 20.19.0, requires >=20.0.0 <21.0.0` |
+
+`lts/*` names a different release over time. Finding the current one needs a network lookup, and RuntimeTriage works offline. It reports `UNKNOWN` instead of guessing. This is not an error in your project. To make the comparison possible, write a numeric pin.
+
+With a numeric pin, the state depends on what is known about the installed Node.js:
+
+| Installed Node.js | `JS002` with the pin `20` | `JS001` |
+|---|---|---|
+| 20.19.0 | `PASS` | `PASS` |
+| 22.12.0 | `ERROR`, `node 22.12.0, requires >=20.0.0 <21.0.0` | `PASS` |
+| Found, but its version was not verified, for example behind a shim | `UNKNOWN`, `node version unresolved, requires >=20.0.0 <21.0.0` | `PASS` |
+| Not found in a complete search of PATH | `UNKNOWN`, same evidence | `ERROR`, `node absent from inspected PATH` |
+
+The last two rows look the same in `JS002`. Read `JS001` to tell a missing Node.js from one whose version could not be verified.
+
+Run `runtimetriage explain JS002` for the rule's description, advice and limits.
+
 ## Python
 
 The supported subset includes `==`, `!=`, `<`, `<=`, `>`, `>=`, `~=`, and
